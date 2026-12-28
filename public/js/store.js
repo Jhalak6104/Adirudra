@@ -92,38 +92,6 @@
   };
 
 
-  // ---------- Razorpay checkout ----------
-  function loadScript(src) {
-    return new Promise((resolve, reject) => {
-      if (document.querySelector(`script[src="${src}"]`)) return resolve();
-      const s = document.createElement('script'); s.src = src; s.onload = resolve;
-      s.onerror = () => reject(new ApiError('Could not load the payment window. Check your connection.', 0));
-      document.head.appendChild(s);
-    });
-  }
-
-  // Opens Razorpay for an existing order. Resolves 'paid' or 'dismissed'.
-  async function payWithRazorpay({ orderId, token, razorpay, customer }) {
-    await loadScript('https://checkout.razorpay.com/v1/checkout.js');
-    return new Promise((resolve, reject) => {
-      const rzp = new window.Razorpay({
-        key: razorpay.keyId,
-        order_id: razorpay.orderId,
-        amount: razorpay.amount,
-        currency: razorpay.currency || 'INR',
-        name: 'Adirudra',
-        description: `Order ${orderId}`,
-        image: new URL('assets/logo.png', location.href).href,
-        prefill: { name: customer.name, email: customer.email, contact: customer.phone },
-        theme: { color: '#2d211a' },
-        handler: (resp) => api(`/orders/${encodeURIComponent(orderId)}/pay`, { method: 'POST', body: { token, ...resp } }).then(() => resolve('paid'), reject),
-        modal: { ondismiss: () => resolve('dismissed') }
-      });
-      rzp.on('payment.failed', () => { /* Razorpay shows the error and lets the customer retry inside the window */ });
-      rzp.open();
-    });
-  }
-
   // ---------- Rendering ----------
   function visual(p, small) {
     if (p.image) return `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">`;
@@ -313,5 +281,5 @@
     ready.then(fn).catch((err) => { if (!(err instanceof ApiError)) console.error(err); });
   }
 
-  window.Store = { api, ApiError, onReady, products, CONFIG, byId, Cart, MyOrders, quote, payWithRazorpay, getCoupon, setCoupon, money, esc, $, $$, visual, productCard, toast, whatsappLink, ICONS };
+  window.Store = { api, ApiError, onReady, products, CONFIG, byId, Cart, MyOrders, quote, getCoupon, setCoupon, money, esc, $, $$, visual, productCard, toast, whatsappLink, ICONS };
 })();

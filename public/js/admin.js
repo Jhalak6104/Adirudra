@@ -127,7 +127,6 @@
       <div class="summary-row"><span>Shipping</span><span>${o.shipping ? money(o.shipping) : 'Free'}</span></div>
       ${o.codFee ? `<div class="summary-row"><span>COD fee</span><span>${money(o.codFee)}</span></div>` : ''}
       <div class="summary-row summary-row--total"><span>Total · ${esc(PAYMENT_LABEL[o.payment])}</span><span>${money(o.total)}</span></div>
-      ${o.razorpayPaymentId ? `<p class="muted" style="font-size:12px">Razorpay payment: ${esc(o.razorpayPaymentId)}</p>` : ''}
       <form class="update-row" id="orderUpdate">
         <div class="field"><label for="uStatus">Status</label><select class="select" id="uStatus"${o.status === 'cancelled' ? ' disabled' : ''}>${STATUSES.map((s) => `<option value="${s}"${s === o.status ? ' selected' : ''}>${cap(s)}</option>`).join('')}</select></div>
         <div class="field"><label for="uPay">Payment</label><select class="select" id="uPay">${PAYMENT_STATUSES.map((s) => `<option value="${s}"${s === o.paymentStatus ? ' selected' : ''}>${cap(s)}</option>`).join('')}</select></div>

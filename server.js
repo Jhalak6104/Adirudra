@@ -17,7 +17,6 @@ const app = createApp(db, siteStore, settingsStore);
 const server = app.listen(config.port, () => {
   console.log(`Adirudra store running at http://localhost:${config.port}`);
   console.log(`Admin panel:            http://localhost:${config.port}/admin${config.admin.password ? '' : '  (disabled: set ADMIN_PASSWORD in .env)'}`);
-  console.log(`Online payments:        ${config.razorpay.enabled ? 'Razorpay enabled' : 'off (set RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET to enable)'}`);
 });
 
 for (const signal of ['SIGINT', 'SIGTERM']) {

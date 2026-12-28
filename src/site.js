@@ -6,8 +6,9 @@ import path from 'node:path';
 
 export const HEADING_FONTS = ['Cormorant Garamond', 'Playfair Display', 'EB Garamond', 'Lora', 'Cinzel', 'Marcellus', 'DM Serif Display', 'Libre Baskerville'];
 export const BODY_FONTS = ['Inter', 'DM Sans', 'Lato', 'Mulish', 'Nunito Sans', 'Poppins', 'Source Sans 3', 'Work Sans'];
-export const TRUST_ICONS = ['shield', 'truck', 'return', 'card', 'star', 'leaf', 'gift', 'phone'];
-export const SECTION_IDS = ['trust', 'categories', 'featured', 'authenticity', 'faq'];
+export const SECTION_IDS = ['categories', 'featured', 'authenticity', 'faq'];
+// Home page sections that were removed; saved section lists that still name them are cleaned up.
+const RETIRED_SECTIONS = ['trust'];
 
 export const DEFAULTS = {
   theme: {
@@ -34,14 +35,6 @@ export const DEFAULTS = {
     image: 'assets/hero-rudraksha.jpg'
   },
   sections: SECTION_IDS.map((id) => ({ id, enabled: true })),
-  trust: {
-    items: [
-      { icon: 'shield', title: 'Lab certified', text: 'Certificate with every bead' },
-      { icon: 'truck', title: 'Free shipping', text: 'On orders over {freeShippingOver}' },
-      { icon: 'return', title: '7-day returns', text: "If it isn't right, send it back" },
-      { icon: 'card', title: 'Secure payment', text: 'UPI, cards & cash on delivery' }
-    ]
-  },
   categories: {
     kicker: 'Shop by form', title: 'Find your bead',
     intro: 'Wear it loose, strung as a mala for japa, or set in a pendant or bracelet for everyday wear.',
@@ -98,19 +91,15 @@ export const DEFAULTS = {
     },
     checkout: {
       title: 'Checkout', contactHeading: 'Contact', addressHeading: 'Delivery address', paymentHeading: 'Payment',
-      onlineTitle: 'UPI / Cards / Netbanking', onlineText: 'Pay securely online with Razorpay: UPI, cards, netbanking or wallets.',
-      onlineTextNoGateway: "We'll send a secure payment link to your phone and email once the order is placed.",
       codTitle: 'Cash on delivery', codText: 'Pay when your order arrives. {codFee} handling fee.',
       whatsappTitle: 'Confirm on WhatsApp', whatsappText: 'Send your order to us on WhatsApp and pay however you prefer.',
       summaryTitle: 'Your order'
     },
     order: {
-      thanks: 'Thank you, {name}', placedTitle: 'Your order is placed.', reservedTitle: 'Your order is reserved.', cancelledTitle: 'This order was cancelled.',
+      thanks: 'Thank you, {name}', placedTitle: 'Your order is placed.', cancelledTitle: 'This order was cancelled.',
       paidText: "Payment received — thank you. We'll email {email} when it ships.",
       codText: 'Your order is confirmed. Please keep {total} ready when it arrives.',
       whatsappText: "Send us the WhatsApp message we opened and we'll confirm payment and delivery with you there.",
-      payNowText: "Your payment hasn't gone through yet. Complete it below to confirm your order.",
-      payLinkText: "We'll send a secure payment link to {phone} and {email} shortly. Your order ships once payment is received.",
       cancelledText: 'If you have questions, contact us with your order number.',
       notFoundTitle: 'Order not found', notFoundText: 'Use the link from your order confirmation, or contact us with your order number.'
     },
@@ -122,7 +111,7 @@ export const DEFAULTS = {
 };
 
 // ---------- Validation ----------
-const LIST_LIMITS = { 'trust.items': [1, 6], 'authenticity.steps': [1, 6], 'faq.items': [0, 12] };
+const LIST_LIMITS = { 'authenticity.steps': [1, 6], 'faq.items': [0, 12] };
 const LONG_TEXT = /^(lead|text|intro|about|description|a)$|Text(NoGateway)?$/;
 const NUMBERS = { 'theme.radius': [0, 24], 'featured.count': [3, 12] };
 
@@ -141,6 +130,7 @@ function clean(def, input, keyPath) {
   if (Array.isArray(def)) {
     if (keyPath === 'sections') {
       if (!Array.isArray(input)) throw new SiteError(keyPath, 'Sections must be a list.');
+      input = input.filter((s) => !RETIRED_SECTIONS.includes(s && s.id));
       const ids = input.map((s) => s && s.id);
       if (ids.length !== SECTION_IDS.length || SECTION_IDS.some((id) => !ids.includes(id))) throw new SiteError(keyPath, 'Sections list is incomplete.');
       return input.map((s) => ({ id: s.id, enabled: Boolean(s.enabled) }));
@@ -176,7 +166,6 @@ function clean(def, input, keyPath) {
   if (rulePath.startsWith('theme.colors.')) { if (!isColor(v)) throw new SiteError(keyPath, 'Use a colour like #2d211a.'); return v.toLowerCase(); }
   if (rulePath === 'theme.fonts.heading') { if (!HEADING_FONTS.includes(v)) throw new SiteError(keyPath, 'Choose a font from the list.'); return v; }
   if (rulePath === 'theme.fonts.body') { if (!BODY_FONTS.includes(v)) throw new SiteError(keyPath, 'Choose a font from the list.'); return v; }
-  if (key === 'icon') { if (!TRUST_ICONS.includes(v)) throw new SiteError(keyPath, 'Choose an icon from the list.'); return v; }
   if (/link$/i.test(key)) { if (!isLink(v)) throw new SiteError(keyPath, 'Use a page (shop.html), an anchor (#faq) or an https:// link.'); return v; }
   if (key === 'image' || key === 'logo') { if (!isImage(v)) throw new SiteError(keyPath, 'Upload an image or use an https:// image link.'); return v; }
   const max = LONG_TEXT.test(key) ? 600 : 140;

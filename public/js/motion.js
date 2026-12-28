@@ -63,7 +63,7 @@
   // Anything matching these selectors fades up the first time it scrolls into view,
   // including content rendered later (product grids load from the API).
   const REVEAL = [
-    '.trust__item', '.section-heading', '.category-tile', '.product-card', '.band__intro', '.steps > div',
+    '.section-heading', '.category-tile', '.product-card', '.band__intro', '.steps > div',
     '.page-head', '.pdp__visual', '.pdp__info', '.confirm', '.empty-state', '.site-footer__inner > div', '.stat'
   ].join(',');
 

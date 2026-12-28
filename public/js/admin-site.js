@@ -17,7 +17,7 @@
   let saved = null;      // last published settings
   let draft = null;      // what the editor shows
   let defaults = null;
-  let options = { headingFonts: [], bodyFonts: [], icons: [] };
+  let options = { headingFonts: [], bodyFonts: [] };
   let history = [];
   let initialised = false;
   const openGroups = new Set(['theme']);
@@ -98,10 +98,6 @@
       text('hero.secondaryLink', 'Second link target')
     ] },
     { id: 'sections', title: 'Homepage sections (order & visibility)', fields: [{ type: 'sections' }] },
-    { id: 'trust', title: 'Trust badges', fields: [
-      { type: 'list', path: 'trust.items', min: 1, max: 6, addLabel: 'Add badge', newItem: { icon: 'star', title: 'New badge', text: 'Short description' }, itemLabel: (it) => it.title,
-        item: [{ type: 'select', key: 'icon', label: 'Icon', options: () => options.icons }, { type: 'text', key: 'title', label: 'Title' }, { type: 'text', key: 'text', label: 'Text' }] }
-    ] },
     { id: 'categories', title: 'Shop-by-category section', fields: [
       text('categories.kicker', 'Small heading'), text('categories.title', 'Heading'), area('categories.intro', 'Intro'),
       text('categories.labels.looseBead', 'Loose beads tile'), text('categories.labels.mala', 'Malas tile'),
@@ -149,18 +145,15 @@
     { id: 'pageCheckout', title: 'Checkout page', fields: [
       text('pages.checkout.title', 'Heading'), text('pages.checkout.contactHeading', 'Step 1 heading'), text('pages.checkout.addressHeading', 'Step 2 heading'),
       text('pages.checkout.paymentHeading', 'Step 3 heading'), text('pages.checkout.summaryTitle', 'Summary heading'),
-      text('pages.checkout.onlineTitle', 'Online payment: title'), area('pages.checkout.onlineText', 'Online payment: text (Razorpay on)', { rows: 2 }),
-      area('pages.checkout.onlineTextNoGateway', 'Online payment: text (Razorpay off)', { rows: 2 }),
       text('pages.checkout.codTitle', 'Cash on delivery: title'), area('pages.checkout.codText', 'Cash on delivery: text', { rows: 2 }),
       text('pages.checkout.whatsappTitle', 'WhatsApp: title'), area('pages.checkout.whatsappText', 'WhatsApp: text', { rows: 2 })
     ] },
     { id: 'pageOrder', title: 'Order confirmation page', fields: [
       { type: 'note', text: 'You can also use {name} (first name), {email}, {phone} and {total} here.' },
       text('pages.order.thanks', 'Small heading'),
-      text('pages.order.placedTitle', 'Heading: order placed'), text('pages.order.reservedTitle', 'Heading: awaiting online payment'), text('pages.order.cancelledTitle', 'Heading: cancelled'),
+      text('pages.order.placedTitle', 'Heading: order placed'), text('pages.order.cancelledTitle', 'Heading: cancelled'),
       area('pages.order.paidText', 'Text: paid online', { rows: 2 }), area('pages.order.codText', 'Text: cash on delivery', { rows: 2 }),
-      area('pages.order.whatsappText', 'Text: WhatsApp order', { rows: 2 }), area('pages.order.payNowText', 'Text: payment not finished', { rows: 2 }),
-      area('pages.order.payLinkText', 'Text: payment link will be sent', { rows: 2 }), area('pages.order.cancelledText', 'Text: cancelled', { rows: 2 }),
+      area('pages.order.whatsappText', 'Text: WhatsApp order', { rows: 2 }), area('pages.order.cancelledText', 'Text: cancelled', { rows: 2 }),
       text('pages.order.notFoundTitle', 'Not found: heading'), area('pages.order.notFoundText', 'Not found: text', { rows: 2 })
     ] },
     { id: 'page404', title: 'Page-not-found (404) page', fields: [
@@ -173,7 +166,7 @@
     { id: 'history', title: 'Version history', fields: [{ type: 'history' }] }
   ];
 
-  const SECTION_NAMES = { trust: 'Trust badges', categories: 'Shop by category', featured: 'Featured products', authenticity: 'Authenticity', faq: 'FAQ' };
+  const SECTION_NAMES = { categories: 'Shop by category', featured: 'Featured products', authenticity: 'Authenticity', faq: 'FAQ' };
 
   // ---------- Field rendering ----------
   function fieldHtml(f, path = f.path) {

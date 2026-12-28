@@ -5,9 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { config } from './config.js';
 import { quote, PricingError } from './pricing.js';
 import { validateCustomer, validateProduct, INDIAN_STATES } from './validate.js';
-import { createRazorpayOrder, verifyPaymentSignature } from './razorpay.js';
 import { requireAdmin, isAdmin, login, logout } from './auth.js';
-import { DEFAULTS, HEADING_FONTS, BODY_FONTS, TRUST_ICONS, validateSite, themeCss, fontsUrl } from './site.js';
+import { DEFAULTS, HEADING_FONTS, BODY_FONTS, validateSite, themeCss, fontsUrl } from './site.js';
 import { saveUpload, uploadsDir, MAX_UPLOAD_BYTES } from './uploads.js';
 import { createSettingsStore, validateSettings } from './settings.js';
 import { readFile } from 'node:fs/promises';
@@ -17,7 +16,7 @@ const PUBLIC_DIR = fileURLToPath(new URL('../public/', import.meta.url));
 
 const ORDER_STATUSES = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'];
 const PAYMENT_STATUSES = ['unpaid', 'paid', 'cod', 'refunded'];
-const PAYMENT_METHODS = ['upi', 'cod', 'whatsapp'];
+const PAYMENT_METHODS = ['cod', 'whatsapp'];
 
 const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -29,10 +28,7 @@ const publicProduct = ({ id, slug, name, category, type, origin, mukhi, size, we
 const publicOrder = (o) => ({
   id: o.id, createdAt: o.createdAt, status: o.status, paymentStatus: o.paymentStatus, payment: o.payment,
   customer: o.customer, items: o.items, subtotal: o.subtotal, discount: o.discount, coupon: o.coupon,
-  shipping: o.shipping, codFee: o.codFee, total: o.total,
-  // Lets the customer retry an abandoned online payment from the order page.
-  razorpay: o.payment === 'upi' && o.paymentStatus === 'unpaid' && o.status !== 'cancelled' && o.razorpayOrderId && config.razorpay.enabled
-    ? { keyId: config.razorpay.keyId, orderId: o.razorpayOrderId, amount: Math.round(o.total * 100), currency: 'INR' } : null
+  shipping: o.shipping, codFee: o.codFee, total: o.total
 });
 
 function newOrderId() {
@@ -81,8 +77,7 @@ export function createApp(db, siteStore, settingsStore = createSettingsStore(con
       codFee: config.shop.codFee,
       whatsappNumber: config.shop.whatsappNumber,
       email: config.shop.email,
-      states: INDIAN_STATES,
-      razorpay: config.razorpay.enabled ? { keyId: config.razorpay.keyId } : null
+      states: INDIAN_STATES
     });
   });
 
@@ -129,23 +124,9 @@ export function createApp(db, siteStore, settingsStore = createSettingsStore(con
       history: [{ at: now, status: payment === 'cod' ? 'confirmed' : 'pending', note: 'Order placed' }]
     };
 
-    let razorpay = null;
-    if (payment === 'upi' && config.razorpay.enabled) {
-      try {
-        const rp = await createRazorpayOrder({ amountRupees: order.total, receipt: order.id, notes: { orderId: order.id } });
-        order.razorpayOrderId = rp.id;
-        razorpay = { keyId: config.razorpay.keyId, orderId: rp.id, amount: rp.amount, currency: rp.currency };
-      } catch (err) {
-        restock(order);
-        await db.products.save();
-        console.error(err);
-        return res.status(502).json({ error: 'Payment service is unavailable right now. Please try again or choose cash on delivery.' });
-      }
-    }
-
     await db.products.save();
     await db.orders.create(order);
-    res.status(201).json({ id: order.id, token: order.token, total: order.total, razorpay });
+    res.status(201).json({ id: order.id, token: order.token, total: order.total });
   }));
 
   // Look up an order: needs the private token issued at checkout (or an admin session).
@@ -161,23 +142,6 @@ export function createApp(db, siteStore, settingsStore = createSettingsStore(con
     const order = loadOrderForCustomer(req, res);
     if (order) res.json(publicOrder(order));
   });
-
-  // Razorpay checkout success callback: verify the signature before marking paid.
-  api.post('/orders/:id/pay', route(async (req, res) => {
-    const order = loadOrderForCustomer(req, res);
-    if (!order) return;
-    if (order.paymentStatus === 'paid') return res.json(publicOrder(order));
-    const { razorpay_order_id: orderId, razorpay_payment_id: paymentId, razorpay_signature: signature } = req.body || {};
-    if (!config.razorpay.enabled || orderId !== order.razorpayOrderId || !verifyPaymentSignature({ orderId, paymentId, signature })) {
-      return res.status(400).json({ error: 'Payment could not be verified. If money was deducted, contact us with your order number.' });
-    }
-    const now = new Date().toISOString();
-    await db.orders.update(order.id, {
-      paymentStatus: 'paid', status: 'confirmed', razorpayPaymentId: paymentId,
-      history: [...order.history, { at: now, status: 'confirmed', note: `Paid online (${paymentId})` }]
-    });
-    res.json(publicOrder(order));
-  }));
 
   // ---------------- Admin API ----------------
   const admin = express.Router();
@@ -256,7 +220,7 @@ export function createApp(db, siteStore, settingsStore = createSettingsStore(con
       site: siteStore.get(),
       defaults: DEFAULTS,
       history: siteStore.history(),
-      options: { headingFonts: HEADING_FONTS, bodyFonts: BODY_FONTS, icons: TRUST_ICONS }
+      options: { headingFonts: HEADING_FONTS, bodyFonts: BODY_FONTS }
     });
   });
 

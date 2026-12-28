@@ -1,4 +1,4 @@
-// Checkout: validation, order creation via the API, Razorpay payment.
+// Checkout: validation and order creation via the API.
 (function () {
   'use strict';
   const { Cart, MyOrders, api, quote, money, esc, $, $$, visual, whatsappLink, getCoupon } = Store;
@@ -13,7 +13,7 @@
     pincode: 'Enter a valid 6-digit PIN code.'
   };
 
-  const payment = () => ($('input[name=payment]:checked') || {}).value || 'upi';
+  const payment = () => ($('input[name=payment]:checked') || {}).value || 'cod';
   // In the admin's live preview, show the form even with an empty cart so its text can be edited.
   const isPreview = document.documentElement.classList.contains('is-preview');
   let submitting = false;
@@ -41,7 +41,6 @@
   function buttonLabel(total) {
     const m = payment();
     if (m === 'whatsapp') return 'Send order on WhatsApp';
-    if (m === 'upi' && Store.CONFIG.razorpay) return `Pay ${money(total)}`;
     return `Place order · ${money(total)}`;
   }
 
@@ -78,7 +77,6 @@
     if (!Cart.items().length && !isPreview) { showEmpty(); return; }
 
     $('#state').insertAdjacentHTML('beforeend', Store.CONFIG.states.map((s) => `<option>${esc(s)}</option>`).join(''));
-    $('#upiDesc').dataset.site = Store.CONFIG.razorpay ? 'pages.checkout.onlineText' : 'pages.checkout.onlineTextNoGateway';
     if (window.Site) Site.apply($('#checkoutForm'));
     renderSummary();
 
@@ -112,15 +110,11 @@
         const goToOrder = () => { location.href = `order.html?id=${encodeURIComponent(order.id)}&token=${encodeURIComponent(order.token)}`; };
 
         if (waTab) { waTab.location.href = whatsappLink(whatsappText(order, customer, q.lines)); }
-        if (order.razorpay) {
-          setBusy(true, 'Waiting for payment…');
-          await Store.payWithRazorpay({ orderId: order.id, token: order.token, razorpay: order.razorpay, customer });
-        }
         goToOrder();
       } catch (err) {
         if (waTab) waTab.close();
         if (order) {
-          // Order exists but payment verification failed: show the order page, which explains next steps.
+          // The order was saved but something after it failed: show the order page, which explains next steps.
           location.href = `order.html?id=${encodeURIComponent(order.id)}&token=${encodeURIComponent(order.token)}`;
           return;
         }

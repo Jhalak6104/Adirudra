@@ -4,10 +4,8 @@ import assert from 'node:assert/strict';
 import { mkdtemp, copyFile, rm, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import crypto from 'node:crypto';
 
 process.env.ADMIN_PASSWORD = 'test-password';
-process.env.RAZORPAY_KEY_ID = '';
 const { config } = await import('../src/config.js');
 const { quote } = await import('../src/pricing.js');
 const { validateCustomer } = await import('../src/validate.js');
@@ -133,15 +131,6 @@ test('admin: create, edit and delete products with validation', async () => {
   assert.equal(del.body.deleted, true);
 });
 
-test('verifies Razorpay signatures', async () => {
-  config.razorpay.keySecret = 'secret';
-  const { verifyPaymentSignature } = await import('../src/razorpay.js');
-  const signature = crypto.createHmac('sha256', 'secret').update('order_1|pay_1').digest('hex');
-  assert.equal(verifyPaymentSignature({ orderId: 'order_1', paymentId: 'pay_1', signature }), true);
-  assert.equal(verifyPaymentSignature({ orderId: 'order_1', paymentId: 'pay_2', signature }), false);
-  config.razorpay.keySecret = '';
-});
-
 // ---------- Website editor ----------
 const adminCookie = async () => (await call('/api/admin/login', { method: 'POST', body: { password: 'test-password' } })).headers.get('set-cookie').split(';')[0];
 
@@ -177,7 +166,7 @@ test('site: rejects unsafe or invalid values', async () => {
   assert.equal((await bad((s) => { s.theme.fonts.body = 'Comic Sans'; })).status, 400);
   assert.equal((await bad((s) => { s.hero.image = '../../etc/passwd'; })).status, 400);
   assert.equal((await bad((s) => { s.sections = s.sections.slice(1); })).status, 400);
-  assert.equal((await bad((s) => { s.trust.items = []; })).status, 400);
+  assert.equal((await bad((s) => { s.authenticity.steps = []; })).status, 400);
   const r = await bad((s) => { s.faq.items.push({ q: 'New?', a: 'Yes.' }); s.sections.reverse(); s.sections[0].enabled = false; });
   assert.equal(r.status, 200);
   assert.equal(r.body.site.faq.items.length, DEFAULTS.faq.items.length + 1);

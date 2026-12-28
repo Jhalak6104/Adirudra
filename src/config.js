@@ -30,11 +30,5 @@ export const config = {
     // A random secret means sessions reset on restart; set SESSION_SECRET to keep them.
     sessionSecret: env.SESSION_SECRET || crypto.randomBytes(32).toString('hex'),
     sessionHours: 12
-  },
-
-  razorpay: {
-    keyId: env.RAZORPAY_KEY_ID || '',
-    keySecret: env.RAZORPAY_KEY_SECRET || '',
-    get enabled() { return Boolean(this.keyId && this.keySecret); }
   }
 };

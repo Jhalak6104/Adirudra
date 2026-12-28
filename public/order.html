@@ -44,14 +44,12 @@
 
       function render(order) {
         const c = order.customer;
-        const unpaidOnline = order.payment === 'upi' && order.paymentStatus === 'unpaid' && order.status !== 'cancelled';
         const vars = { name: c.name.split(' ')[0], email: c.email, phone: c.phone, total: money(order.total) };
-        const headline = T(order.status === 'cancelled' ? 'cancelledTitle' : unpaidOnline ? 'reservedTitle' : 'placedTitle');
+        const headline = T(order.status === 'cancelled' ? 'cancelledTitle' : 'placedTitle');
         const next = T(order.status === 'cancelled' ? 'cancelledText'
           : order.paymentStatus === 'paid' ? 'paidText'
-          : order.payment === 'cod' ? 'codText'
           : order.payment === 'whatsapp' ? 'whatsappText'
-          : order.razorpay ? 'payNowText' : 'payLinkText', vars);
+          : 'codText', vars);
         const statusText = { pending: 'Pending', confirmed: 'Confirmed', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled' }[order.status] || order.status;
 
         root.innerHTML = `
@@ -59,7 +57,6 @@
           <p class="kicker">${T('thanks', vars)}</p>
           <h1 class="page-title">${headline}</h1>
           <p class="muted" style="font-size:15px">${next}</p>
-          ${order.razorpay ? `<p style="margin-top:20px"><button class="button button--dark" type="button" id="payNow">Pay ${money(order.total)} now</button></p>` : ''}
           <div class="order-box">
             <div class="order-box__head">
               <span>Order <strong>${esc(order.id)}</strong> · ${esc(statusText)}</span>
@@ -73,14 +70,6 @@
             <p class="muted" style="margin:16px 0 0;font-size:13px"><strong style="color:var(--ink)">Delivering to</strong><br>${esc(c.name)}, ${esc(c.address)}, ${esc(c.city)}, ${esc(c.state)} ${esc(c.pincode)}</p>
           </div>
           <div class="confirm__actions"><a class="button button--dark" href="shop.html">Continue shopping</a><a class="button button--outline" href="index.html">Back to home</a></div>`;
-
-        const payBtn = $('#payNow');
-        if (payBtn) payBtn.addEventListener('click', async () => {
-          payBtn.disabled = true;
-          try { await Store.payWithRazorpay({ orderId: order.id, token, razorpay: order.razorpay, customer: c }); }
-          catch (err) { Store.toast(err.message, false); }
-          load();
-        });
       }
 
       if (!id || !token) return notFound();

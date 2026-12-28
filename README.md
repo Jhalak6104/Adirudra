@@ -8,7 +8,7 @@ Needs Node.js 22.9 or newer.
 
 ```sh
 npm install
-cp .env.example .env      # then set ADMIN_PASSWORD (and Razorpay keys if you have them)
+cp .env.example .env      # then set ADMIN_PASSWORD
 npm start                 # or: npm run dev   (restarts on file changes)
 ```
 
@@ -25,7 +25,6 @@ src/
   config.js          Settings from .env, coupon codes
   pricing.js         Cart pricing: discounts, shipping, COD fee (server is the source of truth)
   validate.js        Customer + product validation
-  razorpay.js        Razorpay order creation + signature verification
   settings.js        Store settings edited in the admin (fees, contact, coupons)
   auth.js            Admin password login, signed httpOnly cookie, login rate limit
   db.js              JSON-file storage (data/products.json, data/orders.json)
@@ -39,8 +38,7 @@ test/                API and pricing tests (node:test)
 1. Products load from `GET /api/products`. The cart (IDs + quantities only) is kept in the browser.
 2. The cart and checkout call `POST /api/quote`, so every price, discount and fee is computed on the server.
 3. `POST /api/orders` validates the customer details, re-prices the cart, reserves stock and saves the order. It returns an order ID and a private token. The confirmation page uses the token to show the order.
-4. Payment options:
-   - **Online (Razorpay):** opens Razorpay Checkout. The server verifies the payment signature before marking the order paid. If the customer closes the payment window, the order page shows a "Pay now" button.
+4. Payment options. There is no online payment gateway; orders are settled directly with the customer:
    - **Cash on delivery:** the order is confirmed straight away (₹49 fee).
    - **WhatsApp:** the order is saved and a pre-filled WhatsApp message opens.
 
@@ -52,7 +50,7 @@ test/                API and pricing tests (node:test)
 ### Website editor (`/admin` → Website)
 Edit the storefront's look and content with a live preview, then press **Publish**:
 - **Colours & fonts:** 10 base colours (all other shades are blended from these), 5 ready-made palettes, heading and body fonts from a curated Google Fonts list, and corner rounding. A readability check warns when text colours are too hard to read.
-- **Content:** brand name and logo, an announcement bar, the header menu labels, the hero banner (text, links, background image), trust badges, the category, featured, authenticity and FAQ sections (add, remove and reorder items, and where their links go), the footer (text, column headings and link labels), and the SEO title and description.
+- **Content:** brand name and logo, an announcement bar, the header menu labels, the hero banner (text, links, background image), the category, featured, authenticity and FAQ sections (add, remove and reorder items, and where their links go), the footer (text, column headings and link labels), and the SEO title and description.
 - **Other pages:** the text on the shop, product, cart, checkout, order-confirmation and 404 pages. Leave a menu or footer link label empty to hide that link.
 - **Amounts in text:** write `{freeShippingOver}`, `{shippingFee}` or `{codFee}` in any text to show the current amount from Admin → Settings. Order-page text can also use `{name}`, `{email}`, `{phone}` and `{total}`.
 - **Layout:** show, hide or reorder the homepage sections.
@@ -70,7 +68,6 @@ How it works: settings live in `data/site.json` (defaults in `src/site.js`). The
 | POST | `/api/quote` | `{items, coupon, payment}` → priced cart |
 | POST | `/api/orders` | Place an order |
 | GET | `/api/orders/:id?token=` | Customer's order |
-| POST | `/api/orders/:id/pay` | Verify Razorpay payment |
 | POST | `/api/admin/login` / `logout` | Admin session |
 | GET/PATCH | `/api/admin/orders[/:id]` | Manage orders |
 | GET/POST/PATCH/DELETE | `/api/admin/products[/:id]` | Manage products |
@@ -81,14 +78,13 @@ How it works: settings live in `data/site.json` (defaults in `src/site.js`). The
 
 ## Configuration
 
-The admin password, session secret and Razorpay keys are set in `.env` (see `.env.example`). The WhatsApp number, store email, shipping/COD fees and coupon codes can be set there and in `src/config.js` as starting defaults, but once you save **Admin → Settings**, the values in `data/settings.json` are used instead.
+The admin password and session secret are set in `.env` (see `.env.example`). The WhatsApp number, store email, shipping/COD fees and coupon codes can be set there and in `src/config.js` as starting defaults, but once you save **Admin → Settings**, the values in `data/settings.json` are used instead.
 
 ## Before going live
 
-- Use **Razorpay live keys** and set `NODE_ENV=production`. Run the site behind HTTPS (for example nginx or Caddy, or a host like Render or Railway).
+- Set `NODE_ENV=production` and run the site behind HTTPS (for example nginx or Caddy, or a host like Render or Railway).
 - Set a **strong `ADMIN_PASSWORD`** and a fixed `SESSION_SECRET`.
 - **Back up the `data/` folder.** It holds products, orders, store and website settings, and uploaded images.
   JSON files suit a single server with modest traffic. For more traffic, swap `src/db.js` for SQLite or Postgres; the rest of the code only uses its small interface.
-- Set up a **Razorpay webhook** (`payment.captured`) as a backup to the browser callback.
 - Add **order emails** (for example with Nodemailer or Resend) to notify you and the customer.
-- Online orders reserve stock even if the customer never pays. Cancel stale "Pending / Unpaid" orders from the admin panel to release that stock.
+- WhatsApp orders reserve stock before payment is agreed. Cancel stale "Pending / Unpaid" orders from the admin panel to release that stock.
