@@ -36,22 +36,19 @@ const call = async (p, { method = 'GET', body, cookie } = {}) => {
 };
 
 // ---------- Unit ----------
-test('pricing: percent coupon, and no shipping or payment fees', () => {
+test('pricing: the total is the sum of the items, with nothing added or taken off', () => {
   const getProduct = (id) => ({ A: { id: 'A', name: 'A', price: 500, stock: 5 } })[id];
-  const q = quote([{ id: 'A', qty: 2 }], { coupon: 'adirudra10', getProduct });
-  assert.equal(q.subtotal, 1000);
-  assert.equal(q.discount, 100);
-  assert.equal(q.total, 900); // items less the discount, nothing added
-  assert.equal(q.shipping, undefined);
-  assert.equal(q.codFee, undefined);
+  const q = quote([{ id: 'A', qty: 2 }], { getProduct });
+  assert.equal(q.total, 1000);
+  for (const k of ['subtotal', 'discount', 'coupon', 'shipping', 'codFee']) assert.equal(q[k], undefined, k);
 });
 
-test('pricing: coupon minimum and stock limits', () => {
+test('pricing: stock limits', () => {
   const getProduct = (id) => ({ A: { id: 'A', name: 'A', price: 500, stock: 2 } })[id];
-  const q = quote([{ id: 'A', qty: 5 }, { id: 'nope', qty: 1 }], { coupon: 'WELCOME200', getProduct });
+  const q = quote([{ id: 'A', qty: 5 }, { id: 'nope', qty: 1 }], { getProduct });
   assert.equal(q.lines[0].qty, 2);
+  assert.equal(q.total, 1000); // priced at the quantity actually available
   assert.equal(q.issues.length, 2);
-  assert.match(q.couponError, /more to use this code/);
   assert.throws(() => quote([{ id: 'A', qty: 5 }], { getProduct, strict: true }), /Only 2/);
 });
 
@@ -199,40 +196,28 @@ test('uploads: accepts real images only and serves them', async () => {
   assert.equal(anon.status, 401);
 });
 
-test('settings: admin edits contact, limits and coupons; pricing uses them at once', async () => {
+test('settings: admin edits contact details and limits; the store uses them at once', async () => {
   assert.equal((await call('/api/admin/settings')).status, 401);
   const cookie = await adminCookie();
   const original = (await call('/api/admin/settings', { cookie })).body;
   assert.equal(original.maxQtyPerItem, config.shop.maxQtyPerItem);
-  assert.ok(original.coupons.some((c) => c.code === 'ADIRUDRA10'));
 
-  const next = {
-    ...original, maxQtyPerItem: 3, whatsappNumber: '98765 43210', email: 'Shop@Example.com',
-    coupons: [{ code: 'diwali25', type: 'percent', value: 25, min: '', label: '', active: true }, { code: 'PAUSED', type: 'flat', value: 100, min: 0, label: 'Paused', active: false }]
-  };
+  const next = { ...original, maxQtyPerItem: 3, whatsappNumber: '98765 43210', email: 'Shop@Example.com' };
   const saved = await call('/api/admin/settings', { method: 'PUT', body: next, cookie });
   assert.equal(saved.status, 200);
   assert.equal(saved.body.whatsappNumber, '919876543210');
   assert.equal(saved.body.email, 'shop@example.com');
-  assert.equal(saved.body.coupons[0].code, 'DIWALI25');
-  assert.equal(saved.body.coupons[0].label, '25% off your order');
+  assert.equal(saved.body.coupons, undefined);
 
   const pub = (await call('/api/config')).body;
   assert.equal(pub.whatsappNumber, '919876543210');
-  assert.equal(pub.shippingFee, undefined);
-  assert.equal(pub.codFee, undefined);
-  const q = (await call('/api/quote', { method: 'POST', body: { items: [{ id: 'AR-001', qty: 1 }], coupon: 'DIWALI25' } })).body;
-  assert.equal(q.total, q.subtotal - q.discount);
-  assert.equal(q.discount, Math.round(q.subtotal * 0.25));
-  assert.equal((await call('/api/quote', { method: 'POST', body: { items: [{ id: 'AR-001', qty: 1 }], coupon: 'ADIRUDRA10' } })).body.couponError, 'That code is not valid.');
-  assert.equal((await call('/api/quote', { method: 'POST', body: { items: [{ id: 'AR-001', qty: 1 }], coupon: 'PAUSED' } })).body.couponError, 'That code is not valid.');
+  for (const k of ['shippingFee', 'codFee', 'freeShippingOver']) assert.equal(pub[k], undefined, k);
+  const q = (await call('/api/quote', { method: 'POST', body: { items: [{ id: 'AR-001', qty: 1 }] } })).body;
+  assert.equal(q.total, q.lines[0].total);
   assert.equal(JSON.parse(await readFile(path.join(dataDir, 'settings.json'), 'utf8')).maxQtyPerItem, 3);
 
   const bad = [
-    [{ maxQtyPerItem: 0 }, 'maxQtyPerItem'], [{ email: 'not-an-email' }, 'email'], [{ whatsappNumber: '123' }, 'whatsappNumber'],
-    [{ coupons: [{ code: 'X', type: 'percent', value: 10 }] }, 'coupons.0.code'],
-    [{ coupons: [{ code: 'BIG', type: 'percent', value: 95 }] }, 'coupons.0.value'],
-    [{ coupons: [{ code: 'DUP', type: 'flat', value: 5 }, { code: 'dup', type: 'flat', value: 5 }] }, 'coupons.1.code']
+    [{ maxQtyPerItem: 0 }, 'maxQtyPerItem'], [{ email: 'not-an-email' }, 'email'], [{ whatsappNumber: '123' }, 'whatsappNumber']
   ];
   for (const [patch, field] of bad) {
     const r = await call('/api/admin/settings', { method: 'PUT', body: { ...next, ...patch }, cookie });

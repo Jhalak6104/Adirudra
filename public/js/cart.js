@@ -1,25 +1,16 @@
-// Cart page: quantities, coupon, server-priced totals.
+// Cart page: quantities and the server-priced total.
 (function () {
   'use strict';
-  const { Cart, quote, money, esc, $, visual, getCoupon, setCoupon } = Store;
-  let couponMsg = { text: '', ok: true };
+  const { Cart, quote, money, esc, $, visual } = Store;
   let renderSeq = 0;
   // Editable text from Admin > Website; data-site lets the live preview update it in place.
   const T = (key, vars) => (window.Site ? Site.t(`pages.${key}`, vars) : '');
   const txt = (tag, key, attrs = '') => `<${tag} data-site="pages.${key}"${attrs}>${esc(T(key))}</${tag}>`;
 
   function summaryHtml(t) {
-    const applied = Boolean(t.coupon);
     return `<aside class="summary" aria-labelledby="sumHeading">
       ${txt('h2', 'cart.summaryTitle', ' id="sumHeading"')}
-      <div class="summary-row"><span>Subtotal</span><span>${money(t.subtotal)}</span></div>
-      ${t.discount ? `<div class="summary-row"><span>Discount (${esc(t.coupon)})</span><span class="discount">−${money(t.discount)}</span></div>` : ''}
       <div class="summary-row summary-row--total"><span>Total</span><span>${money(t.total)}</span></div>
-      <form class="coupon" id="couponForm">
-        <input class="input" id="couponInput" placeholder="Coupon code" aria-label="Coupon code" value="${esc(getCoupon())}" autocomplete="off"${applied ? ' readonly' : ''}>
-        ${applied ? '<button class="button button--outline" type="button" id="removeCoupon">Remove</button>' : '<button class="button button--outline" type="submit">Apply</button>'}
-      </form>
-      <p class="coupon-msg ${couponMsg.ok ? 'ok' : 'err'}" aria-live="polite">${esc(couponMsg.text)}</p>
       <p class="ship-note">${txt('span', 'cart.freeShippingNote')}</p>
       <a class="button button--dark button--block" href="checkout.html" data-site="pages.cart.checkoutButton">${esc(T('cart.checkoutButton'))}</a>
       <a class="text-link" href="shop.html">Continue shopping</a>
@@ -45,7 +36,6 @@
       Cart.save(t.lines.map((l) => ({ id: l.id, qty: l.qty })));
       Store.toast(t.issues.map((i) => `${(Store.byId(i.id) || { name: 'An item' }).name}: ${i.message}`).join(' · '), false);
     }
-    if (getCoupon() && t.couponError) couponMsg = { text: t.couponError, ok: false };
     if (!t.lines.length) { render(); return; }
 
     root.innerHTML = `<div class="cart-layout">
@@ -78,23 +68,10 @@
       if (t.dataset.inc) { Cart.setQty(t.dataset.inc, Cart.qtyOf(t.dataset.inc) + 1); render(); }
       else if (t.dataset.dec) { Cart.setQty(t.dataset.dec, Cart.qtyOf(t.dataset.dec) - 1); render(); }
       else if (t.dataset.remove) { Cart.remove(t.dataset.remove); render(); }
-      else if (t.id === 'removeCoupon') { setCoupon(''); couponMsg = { text: '', ok: true }; render(); }
     });
     root.addEventListener('change', (e) => {
       const id = e.target.dataset.qty; if (!id) return;
       Cart.setQty(id, Math.max(1, parseInt(e.target.value, 10) || 1)); render();
-    });
-    root.addEventListener('submit', async (e) => {
-      if (e.target.id !== 'couponForm') return;
-      e.preventDefault();
-      const code = $('#couponInput').value.trim().toUpperCase();
-      if (!code) return;
-      try {
-        const q = await quote({ coupon: code });
-        if (q.coupon) { setCoupon(q.coupon); couponMsg = { text: `Applied: ${q.couponLabel}`, ok: true }; }
-        else couponMsg = { text: q.couponError, ok: false };
-      } catch (err) { couponMsg = { text: err.message, ok: false }; }
-      render();
     });
     render();
   });

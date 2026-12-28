@@ -1,13 +1,10 @@
-// Store settings edited from Admin > Settings: contact details, order limits and
-// coupon codes. Values from .env / config.js are the starting defaults;
+// Store settings edited from Admin > Settings: contact details and order limits. Values from .env / config.js are the starting defaults;
 // anything saved in the admin is stored in data/settings.json and takes precedence.
 // Saved settings are applied to the shared `config` object, so pricing and checkout use
 // them straight away (no restart needed).
 import { readFile, writeFile, rename } from 'node:fs/promises';
 import path from 'node:path';
 import { config } from './config.js';
-
-const MAX_COUPONS = 50;
 
 class SettingsError extends Error {
   constructor(field, message) { super(message); this.field = field; }
@@ -20,9 +17,6 @@ const int = (v, field, min, max, label) => {
   }
   return n;
 };
-
-const money = (n) => `₹${n.toLocaleString('en-IN')}`;
-const defaultLabel = (c) => `${c.type === 'percent' ? `${c.value}%` : money(c.value)} off${c.min ? ` orders over ${money(c.min)}` : ' your order'}`;
 
 /** Returns { value } or { error, field }. */
 export function validateSettings(input) {
@@ -43,27 +37,6 @@ export function validateSettings(input) {
     if (email && (email.length > 150 || !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(email))) throw new SettingsError('email', 'Enter a valid email address.');
     out.email = email;
 
-    const list = src.coupons ?? [];
-    if (!Array.isArray(list)) throw new SettingsError('coupons', 'Coupons must be a list.');
-    if (list.length > MAX_COUPONS) throw new SettingsError('coupons', `You can have up to ${MAX_COUPONS} coupons.`);
-    const seen = new Set();
-    out.coupons = list.map((raw, i) => {
-      const c = raw && typeof raw === 'object' ? raw : {};
-      const f = (k) => `coupons.${i}.${k}`;
-      const code = String(c.code ?? '').trim().toUpperCase();
-      if (!/^[A-Z0-9_-]{3,20}$/.test(code)) throw new SettingsError(f('code'), 'Use 3–20 letters, numbers, - or _.');
-      if (seen.has(code)) throw new SettingsError(f('code'), 'This code is used twice.');
-      seen.add(code);
-      const type = c.type === 'flat' ? 'flat' : c.type === 'percent' ? 'percent' : null;
-      if (!type) throw new SettingsError(f('type'), 'Choose % off or ₹ off.');
-      const value = type === 'percent' ? int(c.value, f('value'), 1, 90, 'Percent off') : int(c.value, f('value'), 1, 100000, 'Amount off');
-      const min = c.min === '' || c.min == null ? 0 : int(c.min, f('min'), 0, 1000000, 'Minimum order');
-      const coupon = { code, type, value, min, active: c.active !== false };
-      const label = String(c.label ?? '').trim();
-      if (label.length > 80) throw new SettingsError(f('label'), 'Keep the description under 80 characters.');
-      coupon.label = label || defaultLabel(coupon);
-      return coupon;
-    });
     return { value: out };
   } catch (err) {
     if (err instanceof SettingsError) return { error: err.message, field: err.field };
@@ -72,26 +45,20 @@ export function validateSettings(input) {
 }
 
 // Current values as the admin sees them (taken from config, which holds the .env defaults).
-function fromConfig(inactive = []) {
+function fromConfig() {
   const { maxQtyPerItem, whatsappNumber, email } = config.shop;
-  const active = Object.entries(config.coupons).map(([code, c]) => ({ code, type: c.type, value: c.value, min: c.min || 0, label: c.label, active: true }));
-  return { maxQtyPerItem, whatsappNumber, email, coupons: [...active, ...inactive] };
+  return { maxQtyPerItem, whatsappNumber, email };
 }
 
 function apply(s) {
   Object.assign(config.shop, {
     maxQtyPerItem: s.maxQtyPerItem, whatsappNumber: s.whatsappNumber, email: s.email
   });
-  // Only active coupons can be redeemed; the object is replaced in place so imports stay valid.
-  for (const k of Object.keys(config.coupons)) delete config.coupons[k];
-  for (const c of s.coupons.filter((x) => x.active)) {
-    config.coupons[c.code] = { type: c.type, value: c.value, ...(c.min ? { min: c.min } : {}), label: c.label };
-  }
 }
 
 export function createSettingsStore(dataDir) {
   const file = path.join(dataDir, 'settings.json');
-  let current = null; // full settings incl. inactive coupons; null = nothing saved yet
+  let current = null; // null = nothing saved yet, so the .env defaults apply
   let queue = Promise.resolve();
 
   return {

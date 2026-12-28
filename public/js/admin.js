@@ -123,7 +123,6 @@
         <div><h3>Ship to</h3>${esc(c.address)}<br>${esc(c.city)}, ${esc(c.state)} ${esc(c.pincode)}${c.notes ? `<br><br><strong>Note:</strong> ${esc(c.notes)}` : ''}</div>
       </div>
       ${o.items.map((i) => `<div class="summary-row"><span>${esc(i.name)} <span class="muted">(${esc(i.id)})</span> × ${i.qty}</span><span>${money(i.total)}</span></div>`).join('')}
-      ${o.discount ? `<div class="summary-row"><span>Discount (${esc(o.coupon)})</span><span class="discount">−${money(o.discount)}</span></div>` : ''}
       <div class="summary-row summary-row--total"><span>Total · ${esc(PAYMENT_LABEL[o.payment])}</span><span>${money(o.total)}</span></div>
       <form class="update-row" id="orderUpdate">
         <div class="field"><label for="uStatus">Status</label><select class="select" id="uStatus"${o.status === 'cancelled' ? ' disabled' : ''}>${STATUSES.map((s) => `<option value="${s}"${s === o.status ? ' selected' : ''}>${cap(s)}</option>`).join('')}</select></div>

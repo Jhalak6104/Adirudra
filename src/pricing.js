@@ -1,24 +1,19 @@
-// Server-side pricing. The browser only sends product IDs and quantities; every price,
-// discount and total is computed here from the product database. There are no shipping
-// charges or fees: the total is the sum of the items, less any coupon discount.
+// Server-side pricing. The browser only sends product IDs and quantities; every price and
+// total is computed here from the product database. There are no coupons, shipping charges
+// or fees: the total is the sum of the items.
 import { config } from './config.js';
 
 export class PricingError extends Error {
   constructor(message, status = 400) { super(message); this.status = status; }
 }
 
-export function findCoupon(code) {
-  const key = String(code || '').trim().toUpperCase();
-  return key && config.coupons[key] ? { code: key, ...config.coupons[key] } : null;
-}
-
 /**
  * @param {{id:string, qty:number}[]} items
- * @param {{coupon?:string, getProduct:(id:string)=>object|undefined, strict?:boolean}} opts
+ * @param {{getProduct:(id:string)=>object|undefined, strict?:boolean}} opts
  * strict=true rejects unknown products / out-of-stock lines (used when placing an order);
  * strict=false drops them and reports issues (used for cart previews).
  */
-export function quote(items, { coupon, getProduct, strict = false }) {
+export function quote(items, { getProduct, strict = false }) {
   if (!Array.isArray(items)) throw new PricingError('Cart items must be a list.');
   if (items.length > 50) throw new PricingError('Too many items in cart.');
 
@@ -57,29 +52,9 @@ export function quote(items, { coupon, getProduct, strict = false }) {
     lines.push({ id: p.id, name: p.name, price: p.price, qty, total: p.price * qty, maxQty: limit });
   }
 
-  const subtotal = lines.reduce((s, l) => s + l.total, 0);
-
-  let discount = 0;
-  let couponCode = '';
-  let couponError = '';
-  if (coupon) {
-    const c = findCoupon(coupon);
-    if (!c) couponError = 'That code is not valid.';
-    else if (c.min && subtotal < c.min) couponError = `Add ₹${(c.min - subtotal).toLocaleString('en-IN')} more to use this code.`;
-    else {
-      discount = c.type === 'percent' ? Math.round((subtotal * c.value) / 100) : Math.min(c.value, subtotal);
-      couponCode = c.code;
-    }
-  }
-
   return {
     lines,
     issues,
-    subtotal,
-    discount,
-    coupon: couponCode,
-    couponLabel: couponCode ? findCoupon(couponCode).label : '',
-    couponError,
-    total: subtotal - discount
+    total: lines.reduce((s, l) => s + l.total, 0)
   };
 }

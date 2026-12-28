@@ -16,12 +16,6 @@ export const config = {
     maxQtyPerItem: 10
   },
 
-  // Coupon codes live on the server only; the browser never sees the full list.
-  coupons: {
-    ADIRUDRA10: { type: 'percent', value: 10, label: '10% off your order' },
-    WELCOME200: { type: 'flat', value: 200, min: 1500, label: '₹200 off orders over ₹1,500' }
-  },
-
   admin: {
     password: env.ADMIN_PASSWORD || '',
     // A random secret means sessions reset on restart; set SESSION_SECRET to keep them.

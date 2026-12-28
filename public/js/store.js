@@ -4,7 +4,6 @@
   'use strict';
 
   const CART_KEY = 'adirudra_cart';
-  const COUPON_KEY = 'adirudra_coupon';
   const ORDERS_KEY = 'adirudra_my_orders';
 
   // ---------- Helpers ----------
@@ -71,16 +70,13 @@
       this.save(items);
     },
     remove(id) { this.save(this.items().filter((i) => i.id !== id)); },
-    clear() { this.save([]); setCoupon(''); },
+    clear() { this.save([]); },
     count() { return this.items().reduce((s, i) => s + i.qty, 0); }
   };
 
-  function getCoupon() { try { return localStorage.getItem(COUPON_KEY) || ''; } catch { return ''; } }
-  function setCoupon(code) { try { code ? localStorage.setItem(COUPON_KEY, code) : localStorage.removeItem(COUPON_KEY); } catch { /* ignore */ } }
-
   // Ask the server to price the cart. Lines come back with product details attached.
-  async function quote({ payment = '', coupon = getCoupon() } = {}) {
-    const q = await api('/quote', { method: 'POST', body: { items: Cart.items(), coupon, payment } });
+  async function quote() {
+    const q = await api('/quote', { method: 'POST', body: { items: Cart.items() } });
     q.lines = q.lines.map((l) => ({ ...l, product: byId(l.id) || { id: l.id, name: l.name, mukhi: '' } }));
     return q;
   }
@@ -281,5 +277,5 @@
     ready.then(fn).catch((err) => { if (!(err instanceof ApiError)) console.error(err); });
   }
 
-  window.Store = { api, ApiError, onReady, products, CONFIG, byId, Cart, MyOrders, quote, getCoupon, setCoupon, money, esc, $, $$, visual, productCard, toast, whatsappLink, ICONS };
+  window.Store = { api, ApiError, onReady, products, CONFIG, byId, Cart, MyOrders, quote, money, esc, $, $$, visual, productCard, toast, whatsappLink, ICONS };
 })();

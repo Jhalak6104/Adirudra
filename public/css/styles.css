@@ -254,13 +254,6 @@ h1, h2, h3 { line-height: 1.05; }
 .summary h2 { font-family: var(--serif); font-size: 32px; font-weight: 500; margin-bottom: 18px; }
 .summary-row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; font-size: 14px; font-variant-numeric: tabular-nums; }
 .summary-row--total { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 16px; font-size: 18px; font-weight: 600; }
-.summary-row .discount { color: var(--success); }
-.coupon { display: flex; gap: 8px; margin: 16px 0 6px; }
-.coupon .input { min-height: 42px; }
-.coupon .button { min-height: 42px; padding: 8px 14px; }
-.coupon-msg { font-size: 12px; min-height: 18px; margin-bottom: 10px; }
-.coupon-msg.ok { color: var(--success); }
-.coupon-msg.err { color: var(--danger); }
 .ship-note { font-size: 12px; color: var(--muted); margin: 6px 0 18px; }
 .summary .button + .text-link { display: block; text-align: center; margin-top: 14px; }
 

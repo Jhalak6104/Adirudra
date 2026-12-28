@@ -27,7 +27,7 @@ const publicProduct = ({ id, slug, name, category, type, origin, mukhi, size, we
 // What a customer sees about their own order (no internal fields, no access token).
 const publicOrder = (o) => ({
   id: o.id, createdAt: o.createdAt, status: o.status, paymentStatus: o.paymentStatus, payment: o.payment,
-  customer: o.customer, items: o.items, subtotal: o.subtotal, discount: o.discount, coupon: o.coupon,
+  customer: o.customer, items: o.items,
   total: o.total
 });
 
@@ -88,22 +88,21 @@ export function createApp(db, siteStore, settingsStore = createSettingsStore(con
     res.json(publicProduct(p));
   });
 
-  // Cart preview: authoritative prices, discount and totals.
+  // Cart preview: authoritative prices and totals.
   api.post('/quote', (req, res) => {
-    const { items = [], coupon = '' } = req.body || {};
-    res.json(quote(items, { coupon, getProduct }));
+    const { items = [] } = req.body || {};
+    res.json(quote(items, { getProduct }));
   });
 
   api.post('/orders', route(async (req, res) => {
-    const { items, coupon = '', payment, customer } = req.body || {};
+    const { items, payment, customer } = req.body || {};
     if (!PAYMENT_METHODS.includes(payment)) return res.status(400).json({ error: 'Choose a payment method.' });
     const cust = validateCustomer(customer);
     if (cust.errors) return res.status(400).json({ error: 'Please check your details.', fields: cust.errors });
 
     // Price and reserve stock synchronously (no await in between) so two orders can't oversell.
-    const q = quote(items, { coupon, payment, getProduct, strict: true });
+    const q = quote(items, { getProduct, strict: true });
     if (!q.lines.length) return res.status(400).json({ error: 'Your cart is empty.' });
-    if (coupon && q.couponError) return res.status(400).json({ error: q.couponError, fields: { coupon: q.couponError } });
     for (const line of q.lines) db.products.get(line.id).stock -= line.qty;
 
     const now = new Date().toISOString();
@@ -117,7 +116,7 @@ export function createApp(db, siteStore, settingsStore = createSettingsStore(con
       payment,
       customer: cust.value,
       items: q.lines.map(({ id, name, price, qty, total }) => ({ id, name, price, qty, total })),
-      subtotal: q.subtotal, discount: q.discount, coupon: q.coupon, total: q.total,
+      total: q.total,
       history: [{ at: now, status: payment === 'cod' ? 'confirmed' : 'pending', note: 'Order placed' }]
     };
 
@@ -202,7 +201,7 @@ export function createApp(db, siteStore, settingsStore = createSettingsStore(con
     (await db.products.remove(req.params.id)) ? res.json({ deleted: true }) : res.status(404).json({ error: 'Product not found.' });
   }));
 
-  // ---------------- Store settings (fees, contact, coupons) ----------------
+  // ---------------- Store settings (contact details, order limits) ----------------
   admin.get('/settings', (req, res) => res.json(settingsStore.get()));
 
   admin.put('/settings', route(async (req, res) => {

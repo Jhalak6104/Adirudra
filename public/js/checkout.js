@@ -1,7 +1,7 @@
 // Checkout: validation and order creation via the API.
 (function () {
   'use strict';
-  const { Cart, MyOrders, api, quote, money, esc, $, $$, visual, whatsappLink, getCoupon } = Store;
+  const { Cart, MyOrders, api, quote, money, esc, $, $$, visual, whatsappLink } = Store;
 
   const MESSAGES = {
     name: 'Please enter your full name.',
@@ -20,7 +20,7 @@
 
   async function renderSummary() {
     let t;
-    try { t = await quote({ payment: payment() }); } catch (err) { $('#sumRows').innerHTML = `<p class="field__error">${esc(err.message)}</p>`; return; }
+    try { t = await quote(); } catch (err) { $('#sumRows').innerHTML = `<p class="field__error">${esc(err.message)}</p>`; return; }
     if (!t.lines.length) { if (!isPreview) showEmpty(); return; }
     $('#miniItems').innerHTML = t.lines.map((l) => `
       <div class="mini-item">
@@ -30,8 +30,6 @@
       </div>`).join('');
     $('#sumRows').innerHTML = `
       ${t.issues.length ? `<p class="field__error" style="margin-bottom:10px">${t.issues.map((i) => esc(`${(Store.byId(i.id) || { name: 'An item' }).name}: ${i.message}`)).join('<br>')} — <a href="cart.html">update cart</a></p>` : ''}
-      <div class="summary-row"><span>Subtotal</span><span>${money(t.subtotal)}</span></div>
-      ${t.discount ? `<div class="summary-row"><span>Discount (${esc(t.coupon)})</span><span class="discount">−${money(t.discount)}</span></div>` : ''}
       <div class="summary-row summary-row--total"><span>Total</span><span>${money(t.total)}</span></div>`;
     if (!submitting) $('#placeBtn').textContent = buttonLabel(t.total);
   }
@@ -101,8 +99,8 @@
       setBusy(true, 'Placing order…');
       let order;
       try {
-        const q = await quote({ payment: method });
-        order = await api('/orders', { method: 'POST', body: { items: Cart.items(), coupon: getCoupon(), payment: method, customer } });
+        const q = await quote();
+        order = await api('/orders', { method: 'POST', body: { items: Cart.items(), payment: method, customer } });
         MyOrders.add(order.id, order.token);
         Cart.clear();
         const goToOrder = () => { location.href = `order.html?id=${encodeURIComponent(order.id)}&token=${encodeURIComponent(order.token)}`; };
