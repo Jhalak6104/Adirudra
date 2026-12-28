@@ -13,13 +13,13 @@ export const DEFAULTS = {
   theme: {
     colors: {
       paper: '#f8f5ef', surface: '#fffdf9', ink: '#241b15', muted: '#6f6258', line: '#e4d9cc',
-      walnut: '#2d211a', bronze: '#80552a', gold: '#d5ad7c', dark: '#20150f', onPrimary: '#ffffff'
+      walnut: '#3a2b22', bronze: '#80552a', gold: '#d5ad7c', dark: '#2b1d15', onPrimary: '#ffffff'
     },
     fonts: { heading: 'Cormorant Garamond', body: 'Inter' },
     radius: 0
   },
-  brand: { name: 'ADIRUDRA', logo: 'assets/logo.svg' },
-  announcement: { enabled: false, text: 'Free shipping on orders over {freeShippingOver} · Every bead lab certified', link: 'shop.html' },
+  brand: { name: 'ADIRUDRA', logo: 'assets/logo.png' },
+  announcement: { enabled: false, text: 'Free shipping across India · Every bead lab certified', link: 'shop.html' },
   nav: { home: 'Home', shop: 'Shop all', malas: 'Malas', bracelets: 'Bracelets', authenticity: 'Authenticity', searchPlaceholder: 'Search by mukhi, origin, mala, bracelet…' },
   seo: {
     title: 'Adirudra — Authentic Rudraksha Store',
@@ -64,16 +64,18 @@ export const DEFAULTS = {
     ]
   },
   faq: {
-    kicker: 'Good to know', title: 'Shipping & returns',
+    kicker: 'Good to know', title: 'About Rudraksha',
     items: [
-      { q: 'How long does delivery take?', a: 'Orders ship within 1–2 working days and arrive in 3–7 days across India.' },
-      { q: 'What is the return policy?', a: 'Unworn items can be returned within 7 days of delivery for a full refund.' },
-      { q: 'Is cash on delivery available?', a: 'Yes, on all orders, with a small handling fee of {codFee}.' }
+      { q: 'How can I verify that my Rudraksha is genuine?', a: 'Every bead comes with a lab certificate and a unique verification number. Send us that number on WhatsApp or by email and we will confirm its record. On a natural bead the mukhis (lines) run unbroken from top to bottom, with no glue, joins or carved marks. Water or "sinking" tests are not reliable, so trust the lab report.' },
+      { q: 'Why do people wear Rudraksha?', a: 'Rudraksha means "the eye of Rudra" and is sacred to Lord Shiva. For centuries it has been worn by saints and householders alike for prayer, japa and meditation, and as a daily reminder of faith.' },
+      { q: 'What are the benefits of wearing Rudraksha?', a: 'In tradition, Rudraksha is believed to bring calm, focus and protection, and each mukhi is linked with its own deity and qualities. Many wearers find it helps them keep a steady mind in meditation and daily life. These are spiritual beliefs, not medical claims.' },
+      { q: 'Which mukhi should I wear?', a: 'Five Mukhi is the most common and is considered suitable for everyone. Other mukhis are chosen for a particular purpose or deity. Message us on WhatsApp and we will help you choose.' },
+      { q: 'How do I wear and care for it?', a: 'Wear it after bathing, ideally on a Monday, with a short prayer such as "Om Namah Shivaya". Take it off before sleeping and keep it away from soap, perfume and chemicals. Now and then, clean it with a soft brush and apply a drop of oil to keep it from drying out.' }
     ]
   },
   footer: {
     shopTitle: 'Shop', helpTitle: 'Help', contactTitle: 'Contact',
-    cartLabel: 'Your cart', authenticityLabel: 'Authenticity', faqLabel: 'Shipping & returns', whatsappLabel: 'WhatsApp us',
+    cartLabel: 'Your cart', authenticityLabel: 'Authenticity', faqLabel: 'About Rudraksha', whatsappLabel: 'WhatsApp us',
     about: 'Authentic, lab-certified Rudraksha from Nepal and Indonesia. Every bead is inspected, energised and shipped with its certificate.',
     copyright: 'Adirudra. All rights reserved.',
     note: 'Prices include GST'

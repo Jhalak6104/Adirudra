@@ -127,7 +127,7 @@
       area('footer.about', 'About text'), text('footer.copyright', 'Copyright line (after © year)'), text('footer.note', 'Small note (right side)'),
       { type: 'note', text: 'Column headings and links. The Shop column uses the category names from "Shop-by-category section". Leave a link label empty to hide it.' },
       text('footer.shopTitle', 'Shop column heading'), text('footer.helpTitle', 'Help column heading'), text('footer.contactTitle', 'Contact column heading'),
-      text('footer.cartLabel', '"Your cart" link'), text('footer.authenticityLabel', '"Authenticity" link'), text('footer.faqLabel', '"Shipping & returns" link'),
+      text('footer.cartLabel', '"Your cart" link'), text('footer.authenticityLabel', '"Authenticity" link'), text('footer.faqLabel', '"About Rudraksha" link'),
       text('footer.whatsappLabel', '"WhatsApp us" link')
     ] },
     { id: 'pageShop', title: 'Shop page', fields: [

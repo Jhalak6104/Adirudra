@@ -180,7 +180,7 @@ test('site: rejects unsafe or invalid values', async () => {
   assert.equal((await bad((s) => { s.trust.items = []; })).status, 400);
   const r = await bad((s) => { s.faq.items.push({ q: 'New?', a: 'Yes.' }); s.sections.reverse(); s.sections[0].enabled = false; });
   assert.equal(r.status, 200);
-  assert.equal(r.body.site.faq.items.length, 4);
+  assert.equal(r.body.site.faq.items.length, DEFAULTS.faq.items.length + 1);
   assert.equal(r.body.site.sections[0].id, 'faq');
 });
 
