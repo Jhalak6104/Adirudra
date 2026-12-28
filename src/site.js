@@ -73,8 +73,7 @@ export const DEFAULTS = {
     copyright: 'Adirudra. All rights reserved.',
     note: 'Prices include GST'
   },
-  // Text on the other storefront pages. {freeShippingOver}, {shippingFee} and {codFee} are replaced
-  // with the amounts from Admin > Settings; order texts also accept {name}, {email}, {phone}, {total}.
+  // Text on the other storefront pages. Order texts accept {name}, {email}, {phone} and {total}.
   pages: {
     shop: {
       title: 'The collection', intro: 'Authentic Rudraksha beads, malas, bracelets and pendants — every piece certified.',
@@ -91,7 +90,7 @@ export const DEFAULTS = {
     },
     checkout: {
       title: 'Checkout', contactHeading: 'Contact', addressHeading: 'Delivery address', paymentHeading: 'Payment',
-      codTitle: 'Cash on delivery', codText: 'Pay when your order arrives. {codFee} handling fee.',
+      codTitle: 'Cash on delivery', codText: 'Pay when your order arrives.',
       whatsappTitle: 'Confirm on WhatsApp', whatsappText: 'Send your order to us on WhatsApp and pay however you prefer.',
       summaryTitle: 'Your order'
     },

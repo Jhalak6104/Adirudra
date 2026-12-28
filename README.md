@@ -23,7 +23,7 @@ server.js            Starts the server
 src/
   app.js             Express app: API routes + static files
   config.js          Settings from .env, coupon codes
-  pricing.js         Cart pricing: discounts, shipping, COD fee (server is the source of truth)
+  pricing.js         Cart pricing: coupon discounts (server is the source of truth)
   validate.js        Customer + product validation
   settings.js        Store settings edited in the admin (fees, contact, coupons)
   auth.js            Admin password login, signed httpOnly cookie, login rate limit
@@ -36,15 +36,15 @@ test/                API and pricing tests (node:test)
 
 ### Customer flow
 1. Products load from `GET /api/products`. The cart (IDs + quantities only) is kept in the browser.
-2. The cart and checkout call `POST /api/quote`, so every price, discount and fee is computed on the server.
+2. The cart and checkout call `POST /api/quote`, so every price and discount is computed on the server. There are no shipping charges or payment fees: the total is the sum of the items, less any coupon.
 3. `POST /api/orders` validates the customer details, re-prices the cart, reserves stock and saves the order. It returns an order ID and a private token. The confirmation page uses the token to show the order.
 4. Payment options. There is no online payment gateway; orders are settled directly with the customer:
-   - **Cash on delivery:** the order is confirmed straight away (₹49 fee).
+   - **Cash on delivery:** the order is confirmed straight away.
    - **WhatsApp:** the order is saved and a pre-filled WhatsApp message opens.
 
 ### Admin (`/admin`)
 - **Orders:** search, filter by status, totals at a glance, full order details, change status or payment status, and add notes such as tracking numbers. Cancelling an order puts its items back in stock.
-- **Settings:** free-shipping threshold, shipping fee, cash-on-delivery fee, max quantity per product, WhatsApp number, store email, and coupon codes (add, edit, pause or remove; % or ₹ off, optional minimum order). Changes apply to new orders immediately, no restart needed. They're saved in `data/settings.json`; the `.env` values are only the starting defaults.
+- **Settings:** max quantity per product, WhatsApp number, store email, and coupon codes (add, edit, pause or remove; % or ₹ off, optional minimum order). Changes apply to new orders immediately, no restart needed. They're saved in `data/settings.json`; the `.env` values are only the starting defaults.
 - **Products:** add, edit or delete products. Price, stock, featured and visibility can be edited directly in the table. A product that appears in past orders is hidden instead of deleted.
 
 ### Website editor (`/admin` → Website)
@@ -52,7 +52,7 @@ Edit the storefront's look and content with a live preview, then press **Publish
 - **Colours & fonts:** 10 base colours (all other shades are blended from these), 5 ready-made palettes, heading and body fonts from a curated Google Fonts list, and corner rounding. A readability check warns when text colours are too hard to read.
 - **Content:** brand name and logo, an announcement bar, the header menu labels, the hero banner (text, links, background image), the category, featured, authenticity and FAQ sections (add, remove and reorder items, and where their links go), the footer (text, column headings and link labels), and the SEO title and description.
 - **Other pages:** the text on the shop, product, cart, checkout, order-confirmation and 404 pages. Leave a menu or footer link label empty to hide that link.
-- **Amounts in text:** write `{freeShippingOver}`, `{shippingFee}` or `{codFee}` in any text to show the current amount from Admin → Settings. Order-page text can also use `{name}`, `{email}`, `{phone}` and `{total}`.
+- **Amounts in text:** order-page text can use `{name}`, `{email}`, `{phone}` and `{total}`.
 - **Layout:** show, hide or reorder the homepage sections.
 - **Images:** upload JPG/PNG/WebP/GIF (max 5 MB). Files are stored in `data/uploads/`. Product photos can be uploaded from the product form too.
 - **Safety:** every value is checked on the server (colours, allowed fonts, safe links only, image paths). The last 15 published versions are kept under **Version history**, and **Reset** returns to the original design.
@@ -78,7 +78,7 @@ How it works: settings live in `data/site.json` (defaults in `src/site.js`). The
 
 ## Configuration
 
-The admin password and session secret are set in `.env` (see `.env.example`). The WhatsApp number, store email, shipping/COD fees and coupon codes can be set there and in `src/config.js` as starting defaults, but once you save **Admin → Settings**, the values in `data/settings.json` are used instead.
+The admin password and session secret are set in `.env` (see `.env.example`). The WhatsApp number, store email and coupon codes can be set there and in `src/config.js` as starting defaults, but once you save **Admin → Settings**, the values in `data/settings.json` are used instead.
 
 ## Before going live
 

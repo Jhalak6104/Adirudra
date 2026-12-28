@@ -85,11 +85,8 @@
         <p class="field__error" id="settingsError" role="alert"></p>
 
         <div class="settings-card">
-          <h2>Shipping &amp; fees</h2>
+          <h2>Order limits</h2>
           <div class="form-grid">
-            <div class="field"><label for="sFree">Free shipping on orders over (₹)</label><input class="input" id="sFree" name="freeShippingOver" type="number" min="0" step="1"><small class="muted">Set 0 to always ship free.</small><span class="field__error"></span></div>
-            <div class="field"><label for="sShip">Shipping fee below that (₹)</label><input class="input" id="sShip" name="shippingFee" type="number" min="0" step="1"><span class="field__error"></span></div>
-            <div class="field"><label for="sCod">Cash on delivery fee (₹)</label><input class="input" id="sCod" name="codFee" type="number" min="0" step="1"><small class="muted">Set 0 for no fee.</small><span class="field__error"></span></div>
             <div class="field"><label for="sMax">Max quantity per product in one order</label><input class="input" id="sMax" name="maxQtyPerItem" type="number" min="1" max="100" step="1"><span class="field__error"></span></div>
           </div>
         </div>
@@ -108,7 +105,6 @@
           <p class="muted" style="font-size:12px;margin-top:10px">Customers type the code in their cart. Untick "Active" to pause a code without deleting it. Leave the description blank to generate one.</p>
         </div>
       </form>
-      <p class="muted" style="font-size:12px">Text on the website that mentions these amounts (e.g. "Free shipping over ₹999" in the announcement bar or FAQ) is edited separately under <strong>Website</strong>.</p>
     </section>
 
     <!-- Website editor -->

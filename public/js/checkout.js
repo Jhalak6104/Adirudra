@@ -32,8 +32,6 @@
       ${t.issues.length ? `<p class="field__error" style="margin-bottom:10px">${t.issues.map((i) => esc(`${(Store.byId(i.id) || { name: 'An item' }).name}: ${i.message}`)).join('<br>')} — <a href="cart.html">update cart</a></p>` : ''}
       <div class="summary-row"><span>Subtotal</span><span>${money(t.subtotal)}</span></div>
       ${t.discount ? `<div class="summary-row"><span>Discount (${esc(t.coupon)})</span><span class="discount">−${money(t.discount)}</span></div>` : ''}
-      <div class="summary-row"><span>Shipping</span><span>${t.shipping ? money(t.shipping) : 'Free'}</span></div>
-      ${t.codFee ? `<div class="summary-row"><span>COD fee</span><span>${money(t.codFee)}</span></div>` : ''}
       <div class="summary-row summary-row--total"><span>Total</span><span>${money(t.total)}</span></div>`;
     if (!submitting) $('#placeBtn').textContent = buttonLabel(t.total);
   }

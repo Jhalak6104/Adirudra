@@ -28,7 +28,7 @@ const publicProduct = ({ id, slug, name, category, type, origin, mukhi, size, we
 const publicOrder = (o) => ({
   id: o.id, createdAt: o.createdAt, status: o.status, paymentStatus: o.paymentStatus, payment: o.payment,
   customer: o.customer, items: o.items, subtotal: o.subtotal, discount: o.discount, coupon: o.coupon,
-  shipping: o.shipping, codFee: o.codFee, total: o.total
+  total: o.total
 });
 
 function newOrderId() {
@@ -72,9 +72,6 @@ export function createApp(db, siteStore, settingsStore = createSettingsStore(con
 
   api.get('/config', (req, res) => {
     res.json({
-      freeShippingOver: config.shop.freeShippingOver,
-      shippingFee: config.shop.shippingFee,
-      codFee: config.shop.codFee,
       whatsappNumber: config.shop.whatsappNumber,
       email: config.shop.email,
       states: INDIAN_STATES
@@ -93,8 +90,8 @@ export function createApp(db, siteStore, settingsStore = createSettingsStore(con
 
   // Cart preview: authoritative prices, discount and totals.
   api.post('/quote', (req, res) => {
-    const { items = [], coupon = '', payment = '' } = req.body || {};
-    res.json(quote(items, { coupon, payment, getProduct }));
+    const { items = [], coupon = '' } = req.body || {};
+    res.json(quote(items, { coupon, getProduct }));
   });
 
   api.post('/orders', route(async (req, res) => {
@@ -120,7 +117,7 @@ export function createApp(db, siteStore, settingsStore = createSettingsStore(con
       payment,
       customer: cust.value,
       items: q.lines.map(({ id, name, price, qty, total }) => ({ id, name, price, qty, total })),
-      subtotal: q.subtotal, discount: q.discount, coupon: q.coupon, shipping: q.shipping, codFee: q.codFee, total: q.total,
+      subtotal: q.subtotal, discount: q.discount, coupon: q.coupon, total: q.total,
       history: [{ at: now, status: payment === 'cod' ? 'confirmed' : 'pending', note: 'Order placed' }]
     };
 
@@ -274,9 +271,7 @@ export function createApp(db, siteStore, settingsStore = createSettingsStore(con
       pageCache.set(name, html);
     }
     const site = siteStore.get();
-    // Fee amounts let texts like "{codFee} handling fee" render before the API has loaded.
-    const shop = { freeShippingOver: config.shop.freeShippingOver, shippingFee: config.shop.shippingFee, codFee: config.shop.codFee };
-    const head = `<style id="site-theme">${themeCss(site.theme)}</style>\n<script>window.SITE=${safeJson(site)};window.SHOP=${safeJson(shop)};</script>\n`;
+    const head = `<style id="site-theme">${themeCss(site.theme)}</style>\n<script>window.SITE=${safeJson(site)};</script>\n`;
     html = html
       .replace(/https:\/\/fonts\.googleapis\.com\/css2\?[^"]+/, escHtml(fontsUrl(site.theme)))
       .replace('</head>', `${head}</head>`);

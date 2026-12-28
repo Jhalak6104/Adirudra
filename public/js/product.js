@@ -20,7 +20,6 @@
     document.title = `${p.name} — Adirudra`;
     $('#crumb').textContent = p.name;
     const inCart = Cart.qtyOf(p.id);
-    const freeOver = Store.CONFIG.freeShippingOver;
 
     $('#pdp').innerHTML = `<div class="pdp">
       <div class="pdp__visual">${visual(p)}${p.rarity !== 'Common' ? `<span class="badge${p.rarity.includes('Rare') ? ' badge--dark' : ''}">${esc(p.rarity)}</span>` : ''}</div>
@@ -28,7 +27,7 @@
         <p class="kicker">${esc(p.type)} · ${esc(p.origin)}</p>
         <h1>${esc(p.name)}</h1>
         <p class="pdp__price">${money(p.price)}</p>
-        <p class="pdp__tax">${txt('span', 'product.taxNote')} · ${p.price >= freeOver ? 'Free shipping' : `Free shipping over ${money(freeOver)}`}</p>
+        <p class="pdp__tax">${txt('span', 'product.taxNote')}</p>
         <p class="pdp__desc">${esc(p.description)}</p>
         <dl class="specs">
           <div><dt>Mukhi</dt><dd>${esc(p.mukhi)}</dd></div>

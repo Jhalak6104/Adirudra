@@ -1,5 +1,5 @@
-// Store settings edited from Admin > Settings: shipping and COD fees, contact details,
-// order limits and coupon codes. Values from .env / config.js are the starting defaults;
+// Store settings edited from Admin > Settings: contact details, order limits and
+// coupon codes. Values from .env / config.js are the starting defaults;
 // anything saved in the admin is stored in data/settings.json and takes precedence.
 // Saved settings are applied to the shared `config` object, so pricing and checkout use
 // them straight away (no restart needed).
@@ -29,9 +29,6 @@ export function validateSettings(input) {
   try {
     const src = input && typeof input === 'object' ? input : {};
     const out = {
-      freeShippingOver: int(src.freeShippingOver, 'freeShippingOver', 0, 1000000, 'Free shipping threshold'),
-      shippingFee: int(src.shippingFee, 'shippingFee', 0, 10000, 'Shipping fee'),
-      codFee: int(src.codFee, 'codFee', 0, 10000, 'Cash on delivery fee'),
       maxQtyPerItem: int(src.maxQtyPerItem, 'maxQtyPerItem', 1, 100, 'Maximum quantity'),
       whatsappNumber: '',
       email: ''
@@ -76,14 +73,13 @@ export function validateSettings(input) {
 
 // Current values as the admin sees them (taken from config, which holds the .env defaults).
 function fromConfig(inactive = []) {
-  const { freeShippingOver, shippingFee, codFee, maxQtyPerItem, whatsappNumber, email } = config.shop;
+  const { maxQtyPerItem, whatsappNumber, email } = config.shop;
   const active = Object.entries(config.coupons).map(([code, c]) => ({ code, type: c.type, value: c.value, min: c.min || 0, label: c.label, active: true }));
-  return { freeShippingOver, shippingFee, codFee, maxQtyPerItem, whatsappNumber, email, coupons: [...active, ...inactive] };
+  return { maxQtyPerItem, whatsappNumber, email, coupons: [...active, ...inactive] };
 }
 
 function apply(s) {
   Object.assign(config.shop, {
-    freeShippingOver: s.freeShippingOver, shippingFee: s.shippingFee, codFee: s.codFee,
     maxQtyPerItem: s.maxQtyPerItem, whatsappNumber: s.whatsappNumber, email: s.email
   });
   // Only active coupons can be redeemed; the object is replaced in place so imports stay valid.

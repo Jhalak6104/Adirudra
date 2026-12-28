@@ -74,7 +74,6 @@
       { type: 'range', path: 'theme.radius', label: 'Corner rounding', min: 0, max: 24, unit: 'px' }
     ] },
     { id: 'brand', title: 'Brand & announcement bar', fields: [
-      { type: 'note', text: 'Tip: in any text you can write {freeShippingOver}, {shippingFee} or {codFee} to show the current amount from Settings.' },
       text('brand.name', 'Store name (header & footer)'),
       { type: 'image', path: 'brand.logo', label: 'Logo' },
       { type: 'toggle', path: 'announcement.enabled', label: 'Show announcement bar at the top of every page' },

@@ -1,5 +1,6 @@
-// Server-side pricing. The browser only sends product IDs and quantities;
-// every price, discount, fee and total is computed here from the product database.
+// Server-side pricing. The browser only sends product IDs and quantities; every price,
+// discount and total is computed here from the product database. There are no shipping
+// charges or fees: the total is the sum of the items, less any coupon discount.
 import { config } from './config.js';
 
 export class PricingError extends Error {
@@ -13,11 +14,11 @@ export function findCoupon(code) {
 
 /**
  * @param {{id:string, qty:number}[]} items
- * @param {{coupon?:string, payment?:string, getProduct:(id:string)=>object|undefined, strict?:boolean}} opts
+ * @param {{coupon?:string, getProduct:(id:string)=>object|undefined, strict?:boolean}} opts
  * strict=true rejects unknown products / out-of-stock lines (used when placing an order);
  * strict=false drops them and reports issues (used for cart previews).
  */
-export function quote(items, { coupon, payment, getProduct, strict = false }) {
+export function quote(items, { coupon, getProduct, strict = false }) {
   if (!Array.isArray(items)) throw new PricingError('Cart items must be a list.');
   if (items.length > 50) throw new PricingError('Too many items in cart.');
 
@@ -71,10 +72,6 @@ export function quote(items, { coupon, payment, getProduct, strict = false }) {
     }
   }
 
-  const afterDiscount = subtotal - discount;
-  const shipping = subtotal === 0 || afterDiscount >= config.shop.freeShippingOver ? 0 : config.shop.shippingFee;
-  const codFee = payment === 'cod' && subtotal > 0 ? config.shop.codFee : 0;
-
   return {
     lines,
     issues,
@@ -83,8 +80,6 @@ export function quote(items, { coupon, payment, getProduct, strict = false }) {
     coupon: couponCode,
     couponLabel: couponCode ? findCoupon(couponCode).label : '',
     couponError,
-    shipping,
-    codFee,
-    total: afterDiscount + shipping + codFee
+    total: subtotal - discount
   };
 }

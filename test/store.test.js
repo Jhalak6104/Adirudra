@@ -36,14 +36,14 @@ const call = async (p, { method = 'GET', body, cookie } = {}) => {
 };
 
 // ---------- Unit ----------
-test('pricing: percent coupon, free shipping threshold, COD fee', () => {
+test('pricing: percent coupon, and no shipping or payment fees', () => {
   const getProduct = (id) => ({ A: { id: 'A', name: 'A', price: 500, stock: 5 } })[id];
-  const q = quote([{ id: 'A', qty: 2 }], { coupon: 'adirudra10', payment: 'cod', getProduct });
+  const q = quote([{ id: 'A', qty: 2 }], { coupon: 'adirudra10', getProduct });
   assert.equal(q.subtotal, 1000);
   assert.equal(q.discount, 100);
-  assert.equal(q.shipping, config.shop.shippingFee); // 900 is under ₹999
-  assert.equal(q.codFee, config.shop.codFee);
-  assert.equal(q.total, 900 + config.shop.shippingFee + config.shop.codFee);
+  assert.equal(q.total, 900); // items less the discount, nothing added
+  assert.equal(q.shipping, undefined);
+  assert.equal(q.codFee, undefined);
 });
 
 test('pricing: coupon minimum and stock limits', () => {
@@ -73,7 +73,7 @@ test('POST /api/orders prices on the server, reserves stock and protects order l
   const before = db.products.get('AR-001').stock;
   const r = await call('/api/orders', { method: 'POST', body: { items: [{ id: 'AR-001', qty: 2, price: 1 }], payment: 'cod', customer } });
   assert.equal(r.status, 201);
-  assert.equal(r.body.total, 1499 * 2 + config.shop.codFee); // client-sent price ignored
+  assert.equal(r.body.total, 1499 * 2); // client-sent price ignored, no fees added
   assert.equal(db.products.get('AR-001').stock, before - 2);
 
   const saved = JSON.parse(await readFile(path.join(dataDir, 'orders.json'), 'utf8'));
@@ -199,15 +199,15 @@ test('uploads: accepts real images only and serves them', async () => {
   assert.equal(anon.status, 401);
 });
 
-test('settings: admin edits fees, contact and coupons; pricing uses them at once', async () => {
+test('settings: admin edits contact, limits and coupons; pricing uses them at once', async () => {
   assert.equal((await call('/api/admin/settings')).status, 401);
   const cookie = await adminCookie();
   const original = (await call('/api/admin/settings', { cookie })).body;
-  assert.equal(original.shippingFee, config.shop.shippingFee);
+  assert.equal(original.maxQtyPerItem, config.shop.maxQtyPerItem);
   assert.ok(original.coupons.some((c) => c.code === 'ADIRUDRA10'));
 
   const next = {
-    ...original, freeShippingOver: 5000, shippingFee: 150, codFee: 0, maxQtyPerItem: 3, whatsappNumber: '98765 43210', email: 'Shop@Example.com',
+    ...original, maxQtyPerItem: 3, whatsappNumber: '98765 43210', email: 'Shop@Example.com',
     coupons: [{ code: 'diwali25', type: 'percent', value: 25, min: '', label: '', active: true }, { code: 'PAUSED', type: 'flat', value: 100, min: 0, label: 'Paused', active: false }]
   };
   const saved = await call('/api/admin/settings', { method: 'PUT', body: next, cookie });
@@ -218,18 +218,18 @@ test('settings: admin edits fees, contact and coupons; pricing uses them at once
   assert.equal(saved.body.coupons[0].label, '25% off your order');
 
   const pub = (await call('/api/config')).body;
-  assert.equal(pub.shippingFee, 150);
   assert.equal(pub.whatsappNumber, '919876543210');
-  const q = (await call('/api/quote', { method: 'POST', body: { items: [{ id: 'AR-001', qty: 1 }], coupon: 'DIWALI25', payment: 'cod' } })).body;
-  assert.equal(q.shipping, 150);
-  assert.equal(q.codFee, 0);
+  assert.equal(pub.shippingFee, undefined);
+  assert.equal(pub.codFee, undefined);
+  const q = (await call('/api/quote', { method: 'POST', body: { items: [{ id: 'AR-001', qty: 1 }], coupon: 'DIWALI25' } })).body;
+  assert.equal(q.total, q.subtotal - q.discount);
   assert.equal(q.discount, Math.round(q.subtotal * 0.25));
   assert.equal((await call('/api/quote', { method: 'POST', body: { items: [{ id: 'AR-001', qty: 1 }], coupon: 'ADIRUDRA10' } })).body.couponError, 'That code is not valid.');
   assert.equal((await call('/api/quote', { method: 'POST', body: { items: [{ id: 'AR-001', qty: 1 }], coupon: 'PAUSED' } })).body.couponError, 'That code is not valid.');
-  assert.equal(JSON.parse(await readFile(path.join(dataDir, 'settings.json'), 'utf8')).shippingFee, 150);
+  assert.equal(JSON.parse(await readFile(path.join(dataDir, 'settings.json'), 'utf8')).maxQtyPerItem, 3);
 
   const bad = [
-    [{ shippingFee: -1 }, 'shippingFee'], [{ codFee: 'abc' }, 'codFee'], [{ email: 'not-an-email' }, 'email'], [{ whatsappNumber: '123' }, 'whatsappNumber'],
+    [{ maxQtyPerItem: 0 }, 'maxQtyPerItem'], [{ email: 'not-an-email' }, 'email'], [{ whatsappNumber: '123' }, 'whatsappNumber'],
     [{ coupons: [{ code: 'X', type: 'percent', value: 10 }] }, 'coupons.0.code'],
     [{ coupons: [{ code: 'BIG', type: 'percent', value: 95 }] }, 'coupons.0.value'],
     [{ coupons: [{ code: 'DUP', type: 'flat', value: 5 }, { code: 'dup', type: 'flat', value: 5 }] }, 'coupons.1.code']
@@ -241,14 +241,14 @@ test('settings: admin edits fees, contact and coupons; pricing uses them at once
   }
 
   assert.equal((await call('/api/admin/settings', { method: 'PUT', body: original, cookie })).status, 200);
-  assert.equal(config.shop.shippingFee, original.shippingFee);
+  assert.equal(config.shop.maxQtyPerItem, original.maxQtyPerItem);
 });
 
 test('site: page text, menu labels and link targets are editable and validated', async () => {
   const cookie = await adminCookie();
   const site = structuredClone(DEFAULTS);
   site.pages.cart.title = 'Your basket';
-  site.pages.checkout.codText = 'Pay at your door ({codFee}).';
+  site.pages.checkout.codText = 'Pay at your door.';
   site.nav.bracelets = '';
   site.featured.link = 'shop.html?type=Mala';
   const r = await call('/api/admin/site', { method: 'PUT', body: site, cookie });
@@ -257,7 +257,6 @@ test('site: page text, menu labels and link targets are editable and validated',
   assert.equal(r.body.site.nav.bracelets, '');
   const page = await (await fetch(base + '/cart.html')).text();
   assert.match(page, /"Your basket"/);
-  assert.match(page, /window\.SHOP=\{"freeShippingOver":\d+,"shippingFee":\d+,"codFee":\d+\}/);
 
   const bad = structuredClone(site); bad.featured.link = 'javascript:alert(1)';
   assert.equal((await call('/api/admin/site', { method: 'PUT', body: bad, cookie })).body.field, 'featured.link');

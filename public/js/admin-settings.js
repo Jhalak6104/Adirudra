@@ -1,11 +1,11 @@
-// Admin > Settings: shipping and COD fees, contact details, order limits and coupon codes.
+// Admin > Settings: contact details, order limits and coupon codes.
 (function () {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  const FIELDS = ['freeShippingOver', 'shippingFee', 'codFee', 'maxQtyPerItem', 'whatsappNumber', 'email'];
+  const FIELDS = ['maxQtyPerItem', 'whatsappNumber', 'email'];
   let saved = null;     // last saved settings (JSON string, for change detection)
   let coupons = [];
   let wired = false;
@@ -34,7 +34,7 @@
     const form = $('#settingsForm');
     const out = {};
     FIELDS.forEach((k) => { out[k] = form.elements[k].value.trim(); });
-    ['freeShippingOver', 'shippingFee', 'codFee', 'maxQtyPerItem'].forEach((k) => { if (out[k] !== '') out[k] = Number(out[k]); });
+    ['maxQtyPerItem'].forEach((k) => { if (out[k] !== '') out[k] = Number(out[k]); });
     out.coupons = coupons.map((c) => ({ ...c, code: c.code.trim().toUpperCase(), value: c.value === '' ? '' : Number(c.value), min: c.min === '' ? 0 : Number(c.min) }));
     return out;
   }
