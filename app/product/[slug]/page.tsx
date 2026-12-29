@@ -57,7 +57,7 @@ export default async function ProductPage({ params }: Params) {
     <>
       <div className="shell page-head">
         <nav className="breadcrumb" aria-label="Breadcrumb">
-          <Link href="/">Home</Link> / <Link href="/shop">Shop</Link> / <span>{p.name}</span>
+          <Link href="/">Home</Link> / <Link href="/catalogue">Catalogue</Link> / <span>{p.name}</span>
         </nav>
       </div>
 

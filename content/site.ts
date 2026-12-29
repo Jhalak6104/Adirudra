@@ -21,12 +21,12 @@ export const site = {
   announcement: {
     enabled: false,
     text: 'Every bead lab certified',
-    link: '/shop'
+    link: '/catalogue'
   },
 
   nav: {
     home: 'Home',
-    shop: 'Shop all',
+    catalogue: 'Catalogue',
     malas: 'Malas',
     bracelets: 'Bracelets',
     authenticity: 'Authenticity',
@@ -38,14 +38,14 @@ export const site = {
     title: 'Sacred beads, honestly sourced.',
     lead: 'Authentic Rudraksha from the Himalayan slopes of Nepal and the islands of Indonesia — each one lab-tested and delivered with its certificate.',
     primaryLabel: 'View the collection',
-    primaryLink: '/shop',
+    primaryLink: '/catalogue',
     secondaryLabel: 'How we verify every bead',
     secondaryLink: '#authenticity',
     image: '/assets/hero-rudraksha.jpg'
   },
 
   categories: {
-    kicker: 'Shop by form',
+    kicker: 'Browse by form',
     title: 'Find your bead',
     intro: 'Wear it loose, strung as a mala for japa, or set in a pendant or bracelet for everyday wear.',
     labels: {
@@ -61,7 +61,7 @@ export const site = {
     title: 'Featured & rare',
     intro: "Hand-picked beads from this season's sourcing, including our rarest pieces.",
     linkLabel: 'View all products →',
-    link: '/shop',
+    link: '/catalogue',
     count: 6
   },
 
@@ -70,7 +70,7 @@ export const site = {
     title: 'Every bead, verified before it reaches you.',
     text: 'Counterfeit and treated beads are common. We source directly and lab-test every piece, and we are glad to walk you through the report for any bead.',
     linkLabel: 'See certified beads →',
-    link: '/shop',
+    link: '/catalogue',
     steps: [
       { title: 'Direct sourcing', text: 'Collected from trusted growers in Nepal and Indonesia, never from bulk resellers.' },
       { title: 'Lab testing', text: 'X-ray and density tests confirm natural mukhis with no carving, filling or joins.' },
@@ -107,7 +107,7 @@ export const site = {
   },
 
   pages: {
-    shop: {
+    catalogue: {
       title: 'The collection',
       intro: 'Authentic Rudraksha beads, malas, bracelets and pendants — every piece certified.',
       searchPlaceholder: 'Mukhi, origin, keyword…',
@@ -127,7 +127,7 @@ export const site = {
   },
 
   footer: {
-    shopTitle: 'Shop',
+    browseTitle: 'Browse',
     helpTitle: 'Help',
     contactTitle: 'Contact',
     authenticityLabel: 'Authenticity',
@@ -135,7 +135,7 @@ export const site = {
     whatsappLabel: 'WhatsApp us',
     about: 'Authentic, lab-certified Rudraksha from Nepal and Indonesia. Every bead is inspected, energised and shipped with its certificate.',
     copyright: 'Adirudra. All rights reserved.',
-    note: 'A catalogue — enquire to order'
+    note: 'A catalogue — enquire on WhatsApp'
   }
 } as const;
 

@@ -19,11 +19,11 @@ export default function Footer() {
         </div>
 
         <div>
-          <h3>{footer.shopTitle}</h3>
+          <h3>{footer.browseTitle}</h3>
           <ul>
             {types.map((t) => (
               <li key={t}>
-                <Link href={`/shop?type=${encodeURIComponent(t)}`}>{categories.labels[t] ?? t}</Link>
+                <Link href={`/catalogue?type=${encodeURIComponent(t)}`}>{categories.labels[t] ?? t}</Link>
               </li>
             ))}
           </ul>

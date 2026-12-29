@@ -22,9 +22,9 @@ const Icon = {
 
 const NAV = [
   { href: '/', label: site.nav.home, match: (p: string) => p === '/' },
-  { href: '/shop', label: site.nav.shop, match: (p: string, s: string) => p === '/shop' && !s },
-  { href: '/shop?type=Mala', label: site.nav.malas, match: (_p: string, s: string) => s === 'Mala' },
-  { href: '/shop?type=Bracelet', label: site.nav.bracelets, match: (_p: string, s: string) => s === 'Bracelet' },
+  { href: '/catalogue', label: site.nav.catalogue, match: (p: string, s: string) => p === '/catalogue' && !s },
+  { href: '/catalogue?type=Mala', label: site.nav.malas, match: (_p: string, s: string) => s === 'Mala' },
+  { href: '/catalogue?type=Bracelet', label: site.nav.bracelets, match: (_p: string, s: string) => s === 'Bracelet' },
   { href: '/#authenticity', label: site.nav.authenticity, match: () => false }
 ];
 
@@ -49,7 +49,7 @@ export default function Header() {
   function onSearch(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const q = new FormData(e.currentTarget).get('q');
-    router.push(q ? `/shop?q=${encodeURIComponent(String(q))}` : '/shop');
+    router.push(q ? `/catalogue?q=${encodeURIComponent(String(q))}` : '/catalogue');
     setSearchOpen(false);
   }
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { shopUrl, type FilterState } from '@/lib/shop-url';
+import { catalogueUrl, type FilterState } from '@/lib/catalogue-url';
 
 const SORTS: [string, string][] = [
   ['featured', 'Sort: Featured'],
@@ -12,7 +12,7 @@ const SORTS: [string, string][] = [
 ];
 
 /** Result count, the mobile filter toggle and the sort control. */
-export default function ShopToolbar({
+export default function CatalogueToolbar({
   current,
   resultCount
 }: {
@@ -49,7 +49,7 @@ export default function ShopToolbar({
           className="select"
           aria-label="Sort products"
           value={current.sort}
-          onChange={(e) => router.push(shopUrl(current, { sort: e.target.value }), { scroll: false })}
+          onChange={(e) => router.push(catalogueUrl(current, { sort: e.target.value }), { scroll: false })}
         >
           {SORTS.map(([v, label]) => (
             <option key={v} value={v}>

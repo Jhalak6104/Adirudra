@@ -44,7 +44,7 @@ export default function HomePage() {
           {types.map((t) => {
             const n = countOfType(t);
             return (
-              <Link className="category-tile" key={t} href={`/shop?type=${encodeURIComponent(t)}`}>
+              <Link className="category-tile" key={t} href={`/catalogue?type=${encodeURIComponent(t)}`}>
                 <h3>{site.categories.labels[t] ?? t}</h3>
                 <span>
                   {n} product{n === 1 ? '' : 's'} →

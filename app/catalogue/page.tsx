@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import ProductCard from '@/components/ProductCard';
-import ShopFilters from '@/components/ShopFilters';
-import ShopToolbar from '@/components/ShopToolbar';
+import CatalogueFilters from '@/components/CatalogueFilters';
+import CatalogueToolbar from '@/components/CatalogueToolbar';
 import { site } from '@/content/site';
 import { filterProducts, origins, products, rarities, types } from '@/lib/products';
 
@@ -18,11 +18,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const sp = await searchParams;
   const type = one(sp.type);
-  const title = type ? `${type}s` : site.pages.shop.title;
-  return { title, description: site.pages.shop.intro };
+  const title = type ? `${type}s` : site.pages.catalogue.title;
+  return { title, description: site.pages.catalogue.intro };
 }
 
-export default async function ShopPage({ searchParams }: { searchParams: Search }) {
+export default async function CataloguePage({ searchParams }: { searchParams: Search }) {
   const sp = await searchParams;
   const current = {
     q: one(sp.q),
@@ -39,19 +39,19 @@ export default async function ShopPage({ searchParams }: { searchParams: Search 
     <>
       <div className="shell page-head">
         <nav className="breadcrumb" aria-label="Breadcrumb">
-          <Link href="/">Home</Link> / <span>{current.type || 'Shop'}</span>
+          <Link href="/">Home</Link> / <span>{current.type || 'Catalogue'}</span>
         </nav>
         <h1 className="page-title">
-          {current.type ? `${current.type}s` : site.pages.shop.title}
+          {current.type ? `${current.type}s` : site.pages.catalogue.title}
         </h1>
-        <p className="section-intro">{site.pages.shop.intro}</p>
+        <p className="section-intro">{site.pages.catalogue.intro}</p>
       </div>
 
-      <div className="shell shop-layout">
-        <ShopFilters current={current} origins={origins} rarities={rarities} types={types} />
+      <div className="shell catalogue-layout">
+        <CatalogueFilters current={current} origins={origins} rarities={rarities} types={types} />
 
         <section aria-label="Products">
-          <ShopToolbar current={current} resultCount={list.length} />
+          <CatalogueToolbar current={current} resultCount={list.length} />
 
           {list.length ? (
             <div className="product-grid">
@@ -61,8 +61,8 @@ export default async function ShopPage({ searchParams }: { searchParams: Search 
             </div>
           ) : (
             <div className="empty-state">
-              <h2>{site.pages.shop.emptyTitle}</h2>
-              <p>{site.pages.shop.emptyText}</p>
+              <h2>{site.pages.catalogue.emptyTitle}</h2>
+              <p>{site.pages.catalogue.emptyText}</p>
             </div>
           )}
         </section>

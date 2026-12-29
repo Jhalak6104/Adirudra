@@ -95,9 +95,6 @@ html.intro-play body { overflow: hidden; }
 .site-header { transition: box-shadow .3s, background-color .3s; }
 .is-scrolled .site-header { box-shadow: 0 6px 24px var(--shadow); }
 
-/* Cart badge pop when something is added */
-.cart-count.bump { animation: bump .5s var(--ease-out); }
-@keyframes bump { 0% { transform: scale(1); } 35% { transform: scale(1.45); } 100% { transform: scale(1); } }
 
 /* ---------- Small hover touches ---------- */
 .button span[aria-hidden="true"] { display: inline-block; transition: transform .25s var(--ease-out); }

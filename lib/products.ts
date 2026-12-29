@@ -52,7 +52,7 @@ export const formatPrice = (n: number) =>
     maximumFractionDigits: 0
   }).format(n);
 
-/** Sort keys offered on the shop page. */
+/** Sort keys offered on the catalogue page. */
 export const sorters: Record<string, (a: Product, b: Product) => number> = {
   featured: (a, b) => Number(b.featured) - Number(a.featured) || a.price - b.price,
   'price-asc': (a, b) => a.price - b.price,

@@ -8,7 +8,7 @@ export default function NotFound() {
         <h1 className="page-title">{site.pages.product.notFoundTitle}</h1>
         <p>{site.pages.product.notFoundText}</p>
         <p style={{ marginTop: 24 }}>
-          <Link className="button button--dark" href="/shop">
+          <Link className="button button--dark" href="/catalogue">
             Browse the collection
           </Link>
         </p>

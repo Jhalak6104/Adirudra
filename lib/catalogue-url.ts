@@ -6,8 +6,8 @@ export type FilterState = {
   sort: string;
 };
 
-/** Build the /shop URL for a set of filters. Defaults are left out of the query. */
-export function shopUrl(current: FilterState, changes: Partial<FilterState> = {}) {
+/** Build the /catalogue URL for a set of filters. Defaults are left out of the query. */
+export function catalogueUrl(current: FilterState, changes: Partial<FilterState> = {}) {
   const next = { ...current, ...changes };
   const params = new URLSearchParams();
   if (next.q) params.set('q', next.q);
@@ -16,5 +16,5 @@ export function shopUrl(current: FilterState, changes: Partial<FilterState> = {}
   if (next.rarity) params.set('rarity', next.rarity);
   if (next.sort && next.sort !== 'featured') params.set('sort', next.sort);
   const qs = params.toString();
-  return qs ? `/shop?${qs}` : '/shop';
+  return qs ? `/catalogue?${qs}` : '/catalogue';
 }

@@ -3,13 +3,13 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { site } from '@/content/site';
-import { shopUrl, type FilterState } from '@/lib/shop-url';
+import { catalogueUrl, type FilterState } from '@/lib/catalogue-url';
 
 /**
  * The filter sidebar only. The product grid is rendered on the server so the
  * listing is in the HTML for search engines; changing a filter navigates.
  */
-export default function ShopFilters({
+export default function CatalogueFilters({
   current,
   origins,
   rarities,
@@ -26,12 +26,12 @@ export default function ShopFilters({
   useEffect(() => setQ(current.q), [current.q]);
 
   const go = (changes: Partial<FilterState>) =>
-    router.push(shopUrl(current, changes), { scroll: false });
+    router.push(catalogueUrl(current, changes), { scroll: false });
 
   // Debounce typing so every keystroke is not a navigation.
   useEffect(() => {
     if (q === current.q) return;
-    const id = setTimeout(() => router.push(shopUrl(current, { q }), { scroll: false }), 300);
+    const id = setTimeout(() => router.push(catalogueUrl(current, { q }), { scroll: false }), 300);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q]);
@@ -65,7 +65,7 @@ export default function ShopFilters({
           id="q"
           type="search"
           value={q}
-          placeholder={site.pages.shop.searchPlaceholder}
+          placeholder={site.pages.catalogue.searchPlaceholder}
           onChange={(e) => setQ(e.target.value)}
         />
       </div>
@@ -79,7 +79,7 @@ export default function ShopFilters({
           className="text-link"
           type="button"
           style={{ alignSelf: 'flex-start' }}
-          onClick={() => router.push('/shop', { scroll: false })}
+          onClick={() => router.push('/catalogue', { scroll: false })}
         >
           Clear all filters
         </button>
