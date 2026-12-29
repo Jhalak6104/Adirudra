@@ -1,9 +1,8 @@
 node_modules/
+.next/
+out/
 .env
-data/products.json
-data/orders.json
-data/*.tmp
-data/site.json
-data/site-history.json
-data/uploads/
-data/settings.json
+.env.local
+*.log
+.DS_Store
+next-env.d.ts
