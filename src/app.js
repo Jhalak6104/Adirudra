@@ -21,8 +21,8 @@ const PAYMENT_METHODS = ['cod', 'whatsapp'];
 const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // Fields the storefront is allowed to see.
-const publicProduct = ({ id, slug, name, category, type, origin, mukhi, size, weight, price, rarity, featured, certified, verification, stock, image, description, keywords }) =>
-  ({ id, slug, name, category, type, origin, mukhi, size, weight, price, rarity, featured, certified, verification, inStock: stock > 0, maxQty: Math.min(stock, config.shop.maxQtyPerItem), image, description, keywords });
+const publicProduct = ({ id, slug, name, category, type, origin, mukhi, size, weight, price, rarity, featured, certified, stock, image, description, keywords }) =>
+  ({ id, slug, name, category, type, origin, mukhi, size, weight, price, rarity, featured, certified, inStock: stock > 0, maxQty: Math.min(stock, config.shop.maxQtyPerItem), image, description, keywords });
 
 // What a customer sees about their own order (no internal fields, no access token).
 const publicOrder = (o) => ({

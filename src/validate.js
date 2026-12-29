@@ -47,7 +47,7 @@ export function validateProduct(input = {}, { partial = false } = {}) {
   if (need('mukhi')) { out.mukhi = Math.floor(Number(input.mukhi)); if (!Number.isFinite(out.mukhi) || out.mukhi < 1 || out.mukhi > 30) errors.mukhi = 'Mukhi must be 1–30.'; }
   if (need('rarity')) { out.rarity = str(input.rarity) || 'Common'; if (!RARITIES.includes(out.rarity)) errors.rarity = `Rarity must be one of: ${RARITIES.join(', ')}.`; }
 
-  for (const k of ['origin', 'size', 'weight', 'verification']) if (need(k)) out[k] = str(input[k], 80);
+  for (const k of ['origin', 'size', 'weight']) if (need(k)) out[k] = str(input[k], 80);
   if (need('description')) out.description = str(input.description, 2000);
   if (need('image')) {
     out.image = str(input.image, 500);

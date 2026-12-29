@@ -47,19 +47,19 @@ export const DEFAULTS = {
   },
   authenticity: {
     kicker: 'Our promise', title: 'Every bead, verified before it reaches you.',
-    text: 'Counterfeit and treated beads are common. We source directly, test every piece and give each one a verification number you can check with us at any time.',
+    text: 'Counterfeit and treated beads are common. We source directly and lab-test every piece, and we are glad to walk you through the report for any bead.',
     linkLabel: 'Shop certified beads →', link: 'shop.html',
     steps: [
       { title: 'Direct sourcing', text: 'Collected from trusted growers in Nepal and Indonesia, never from bulk resellers.' },
       { title: 'Lab testing', text: 'X-ray and density tests confirm natural mukhis with no carving, filling or joins.' },
-      { title: 'Certificate & ID', text: 'Each bead ships with a certificate and a unique verification number.' },
+      { title: 'Lab certificate', text: 'Each bead ships with its lab certificate.' },
       { title: 'Energised & packed', text: 'Purified and energised with Vedic rituals, then sealed in protective packaging.' }
     ]
   },
   faq: {
     kicker: 'Good to know', title: 'About Rudraksha',
     items: [
-      { q: 'How can I verify that my Rudraksha is genuine?', a: 'Every bead comes with a lab certificate and a unique verification number. Send us that number on WhatsApp or by email and we will confirm its record. On a natural bead the mukhis (lines) run unbroken from top to bottom, with no glue, joins or carved marks. Water or "sinking" tests are not reliable, so trust the lab report.' },
+      { q: 'How can I verify that my Rudraksha is genuine?', a: 'Every bead comes with a lab certificate. On a natural bead the mukhis (lines) run unbroken from top to bottom, with no glue, joins or carved marks. Water or "sinking" tests are not reliable, so trust the lab report. Message us on WhatsApp or by email and we will go through the report for any bead with you.' },
       { q: 'Why do people wear Rudraksha?', a: 'Rudraksha means "the eye of Rudra" and is sacred to Lord Shiva. For centuries it has been worn by saints and householders alike for prayer, japa and meditation, and as a daily reminder of faith.' },
       { q: 'What are the benefits of wearing Rudraksha?', a: 'In tradition, Rudraksha is believed to bring calm, focus and protection, and each mukhi is linked with its own deity and qualities. Many wearers find it helps them keep a steady mind in meditation and daily life. These are spiritual beliefs, not medical claims.' },
       { q: 'Which mukhi should I wear?', a: 'Five Mukhi is the most common and is considered suitable for everyone. Other mukhis are chosen for a particular purpose or deity. Message us on WhatsApp and we will help you choose.' },

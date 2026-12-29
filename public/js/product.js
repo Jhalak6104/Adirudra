@@ -35,7 +35,6 @@
           <div><dt>Size</dt><dd>${esc(p.size)}</dd></div>
           <div><dt>Weight</dt><dd>${esc(p.weight)}</dd></div>
           <div><dt>Rarity</dt><dd>${esc(p.rarity)}</dd></div>
-          <div><dt>Verification ID</dt><dd>${esc(p.verification)}</dd></div>
         </dl>
         ${p.inStock ? `<div class="buy-row">
           <div class="qty" role="group" aria-label="Quantity">
