@@ -10,6 +10,9 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import MotionRefresh from '@/components/MotionRefresh';
 import { site } from '@/content/site';
+// Content-addressed path written by scripts/version-motion.mjs on every build,
+// so a cached copy of an older motion.js can never be served in its place.
+import motionAsset from '@/lib/motion-asset.json';
 
 const serif = Cormorant_Garamond({
   subsets: ['latin'],
@@ -47,7 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${serif.variable} ${sans.variable}`}>
       <body>
         {/* In <head> so the intro cover is painted before anything else. */}
-        <Script src="/js/motion.js" strategy="beforeInteractive" />
+        <Script src={motionAsset.src} strategy="beforeInteractive" />
 
         <a className="skip-link" href="#main">
           Skip to content

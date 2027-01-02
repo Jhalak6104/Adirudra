@@ -235,6 +235,11 @@
     });
     // Open the website through the centre of the bead.
     at(6300, () => { el.classList.add('is-opening'); end(false); });
+    // If any step above stalls or throws, end the intro anyway. This runs before
+    // the CSS failsafe in motion.css clears the cover at 8s, so the script still
+    // gets to tidy up (remove .intro-play, add .is-ready, drop the element)
+    // rather than leaving a half-finished intro on top of a revealed page.
+    at(7500, () => end(true));
 
     const skip = () => end(true);
     el.addEventListener('click', skip);

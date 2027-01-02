@@ -8,8 +8,29 @@
 
 /* ---------- Opening intro ---------- */
 /* Cover the page from the very first paint, before the intro element exists. */
-html.intro-play::before { content: ''; position: fixed; inset: 0; z-index: 999; background: var(--dark); }
+html.intro-play::before {
+  content: ''; position: fixed; inset: 0; z-index: 999; background: var(--dark);
+  /* Fail open. motion.js adds .intro-play before it builds the intro, and only
+     takes it off once the intro ends. If the script stops anywhere in between --
+     a stale copy from a CDN, a blocked request, a thrown error -- nothing else
+     would ever remove this layer, and the entire site would sit behind it,
+     unscrollable, with no way back. This animation clears it on a timer the
+     script plays no part in, so a cover can never outlive the thing it covers.
+     While the real intro is on screen it sits above this layer (z-index 1000),
+     so clearing it underneath is invisible. */
+  animation: intro-failsafe .6s linear 8s forwards;
+}
 html.intro-play body { overflow: hidden; }
+
+/* Where :has() is supported, the two cases can be told apart: run the timer
+   only while the intro element is genuinely missing, and never hold the scroll
+   lock without one. Older browsers drop these rules and keep the 8s stop above. */
+@supports selector(:has(*)) {
+  html.intro-play:not(:has(.intro))::before { animation-delay: 3s; }
+  html.intro-play:not(:has(.intro)) body { overflow: visible; }
+}
+
+@keyframes intro-failsafe { to { opacity: 0; visibility: hidden; } }
 
 .intro { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 38%, color-mix(in srgb, var(--dark) 82%, var(--gold)) 0%, var(--dark) 62%); background-color: var(--dark); color: var(--on-dark); cursor: pointer; overflow: hidden; transition: transform .95s var(--ease-curtain); }
 .intro.is-leaving { transform: translateY(-100%); }
@@ -86,6 +107,27 @@ html.intro-play body { overflow: hidden; }
 
 @keyframes rise { to { opacity: 1; transform: none; } }
 @keyframes word-up { to { transform: none; } }
+
+/* Fail open, for the same reason as the intro cover. The three rules above hold
+   the hero hidden -- headline invisible, words slid out of their mask, the text
+   and buttons at opacity 0 -- until motion.js adds .is-ready. Only the script
+   can add it, so if it stops after adding .motion the hero never arrives, and
+   lifting the cover would just reveal an empty one. These timers bring it back
+   on their own. They are overridden the moment .is-ready lands, so a normal
+   load never reaches them. */
+@keyframes hero-failsafe-show { to { visibility: visible; } }
+@keyframes hero-failsafe-in { to { opacity: 1; transform: none; } }
+
+.motion:not(.is-ready) .hero h1 { animation: hero-failsafe-show 0s linear 8s forwards; }
+.motion:not(.is-ready) .hero h1 .w > span,
+.motion:not(.is-ready) .hero__content > :not(h1) { animation: hero-failsafe-in 0s linear 8s forwards; }
+
+/* Match the cover's faster timer when the intro element never showed up. */
+@supports selector(:has(*)) {
+  html.motion:not(.is-ready):not(:has(.intro)) .hero h1,
+  html.motion:not(.is-ready):not(:has(.intro)) .hero h1 .w > span,
+  html.motion:not(.is-ready):not(:has(.intro)) .hero__content > :not(h1) { animation-delay: 3s; }
+}
 
 /* ---------- Scroll reveal ---------- */
 .motion [data-reveal] { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .9s var(--ease-out); transition-delay: var(--reveal-delay, 0ms); }

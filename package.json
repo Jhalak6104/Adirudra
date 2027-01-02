@@ -7,7 +7,9 @@
     "node": ">=20.9"
   },
   "scripts": {
+    "predev": "node scripts/version-motion.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/version-motion.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "next lint"
